@@ -3,29 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Desafio de treinos EPM</title>
-<meta name="description" content="Mural de treinos de uma equipe de tênis de mesa. Cada atleta publica uma foto com legenda e marca se foi musculação ou treino extra de tênis de mesa; o site conta a meta semanal de três musculações e soma pontos extras. Visual de mesa de pingue-pongue azul com bolinhas laranja marcando o progresso, feed de fotos e ranking com pódio. Lembra um Strava de equipe ou um desafio de academia.">
+<title>Treinos EPM</title>
+<meta name="description" content="Placar, feed de fotos e ranking de treinos da equipe de tênis de mesa da EPM.">
+<meta name="theme-color" content="#1b56bd">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Treinos EPM">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday team challenge: sporty, quick to read on a phone
-   IDEA a table tennis table and its scoreboard: blue surface, white edge lines, orange balls
-   PICTURE the weekly board drawn on the blue table, one orange ball per musculação toward the goal
-   COLOUR white ground, ITTF table blue dominant, orange ball accent
+/* VOICE everyday team challenge on a phone: quick, sporty, one thumb
+   IDEA a table tennis table and scoreboard: blue surface, white edge lines, orange balls
+   PICTURE the weekly board on the blue table, one orange ball per musculação
+   COLOUR white ground, ITTF table blue, orange ball accent
    TYPE Barlow Condensed 800 display + Barlow text
-   LAYOUT blue band with title and team meter; sticky tabs; board, feed or ranking; floating post button */
+   LAYOUT fixed app shell: compact header, scrolling middle, bottom tab bar with a central post button */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0a1120);--ink:light-dark(#0e1726,#e8edf6);--mut:light-dark(#5a6577,#9aa6bb);--line:light-dark(#e2e7ef,#1d2940);--soft:light-dark(#f3f6fb,#0f1829);--card:light-dark(#fff,#101a2d);--blue:light-dark(#1b56bd,#1a4ba6);--blue2:light-dark(#123f93,#11357a);--ball:#ff6b1a;--ballk:light-dark(#c94c06,#ff8a45)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;padding-bottom:110px}
-h1,h2,h3,.disp{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;letter-spacing:-.01em;line-height:1.05;margin:0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;letter-spacing:-.01em;line-height:1.05;margin:0}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--ball);outline-offset:2px}
-.wrap{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 .ic{width:18px;height:18px;fill:currentColor;flex:none}
 [hidden]{display:none!important}
+.app{height:100%;max-width:640px;margin:0 auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--bg)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -35,255 +42,230 @@ button{cursor:pointer}
 <symbol id="i-tm" viewBox="0 0 24 24"><circle cx="9.5" cy="9.5" r="7.5"/><rect x="13.6" y="16" width="9" height="3.6" rx="1.8" transform="rotate(45 18 17.8)"/></symbol>
 <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 1.5c1.2 4.3 6.5 6.3 6.5 12.6a6.5 6.5 0 0 1-13 0c0-3.3 2-5.5 3.2-6.5 0 2.2 1 3.3 2.2 3.4C10.9 8 9.7 5 12 1.5z"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><rect x="10.5" y="3" width="3" height="18" rx="1.5"/><rect x="3" y="10.5" width="18" height="3" rx="1.5"/></symbol>
+<symbol id="i-board" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/></symbol>
+<symbol id="i-feed" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="12" rx="2"/><rect x="3" y="17" width="12" height="2.5" rx="1.2"/></symbol>
+<symbol id="i-rank" viewBox="0 0 24 24"><rect x="2" y="11" width="6" height="10" rx="1"/><rect x="9" y="5" width="6" height="16" rx="1"/><rect x="16" y="14" width="6" height="7" rx="1"/></symbol>
+<symbol id="i-me" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.5"/><path d="M3 21c0-5 4-8 9-8s9 3 9 8z"/></symbol>
 </svg>
 
+<div class="app">
 <style>
-.top{background:var(--blue);color:#fff;position:relative;padding:max(22px,env(safe-area-inset-top)) 0 26px}
-.top::before{content:"";position:absolute;inset:8px;border:3px solid rgba(255,255,255,.9);border-radius:6px;pointer-events:none}
-.top .wrap{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:flex-end;justify-content:space-between;position:relative;padding-top:8px}
-.top h1{font-size:clamp(38px,7vw,56px);font-weight:800}
-.kick{font-weight:600;opacity:.85;margin:0 0 4px;font-size:15px}
-.meter{display:flex;gap:22px;align-items:flex-end}
-.meter .n{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:clamp(34px,6vw,46px);line-height:1;white-space:nowrap}
-.meter .n i{font-style:normal;color:#ffd3b8}
-.meter small{display:block;font-size:14px;opacity:.85;max-width:12em;line-height:1.25}
-.toprow{flex-basis:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:-14px;min-height:40px}
-.toprow .kick{margin:0}
-.me{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:99px;padding:4px 12px 4px 4px;display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600;min-height:40px}
+.top{background:var(--blue);color:#fff;position:relative;padding:calc(env(safe-area-inset-top) + 12px) max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left))}
+.top::after{content:"";position:absolute;left:8px;right:8px;bottom:6px;border-bottom:2px solid rgba(255,255,255,.55)}
+.top h1{font-size:28px;font-weight:800}
+.top p{margin:2px 0 0;font-size:14px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top p b{color:#ffd3b8}
+main{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:relative}
+.view{padding:14px max(14px,env(safe-area-inset-right)) 18px max(14px,env(safe-area-inset-left))}
+.note{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:var(--soft);border:1px solid var(--line);font-size:14px}
+.note.warn{border-color:color-mix(in srgb,var(--ball) 55%,var(--line))}
+.mut{color:var(--mut)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.bar h2{font-size:24px;font-weight:800}
+.nav2{display:flex;align-items:center;gap:4px}
+.nav2 button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px;font-weight:700;line-height:1}
+.nav2 button:disabled{opacity:.3}
+.nav2 b{font-size:14px;text-align:center;min-width:8.5em;white-space:nowrap}
 </style>
 <header class="top">
- <div class="wrap">
-  <div class="toprow"><p class="kick">Tênis de Mesa EPM</p><button class="me" id="meBtn" hidden><span class="av" id="meAv"></span><span id="meName">Meu perfil</span></button></div>
-  <h1>Desafio de treinos</h1>
-  <div class="meter" aria-live="polite">
-   <div><div class="n" id="mDone">–</div><small>com a meta de musculação nesta semana</small></div>
-   <div><div class="n" id="mTot">–</div><small>treinos registrados nesta semana</small></div>
-  </div>
- </div>
+ <h1>Desafio de treinos</h1>
+ <p id="meter">Tênis de Mesa EPM</p>
 </header>
 
+<main id="main">
 <style>
-.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.tabs .wrap{display:flex;gap:4px}
-.tab{flex:1;max-width:180px;background:none;border:0;border-bottom:3px solid transparent;padding:12px 6px;font-weight:700;color:var(--mut);min-height:48px}
-.tab[aria-selected=true]{color:var(--ink);border-color:var(--ball)}
-.note{margin:14px 0 0;padding:12px 14px;border-radius:10px;background:var(--soft);border:1px solid var(--line);font-size:15px}
-.note.warn{border-color:color-mix(in srgb,var(--ball) 50%,var(--line))}
-main{padding-top:6px}
-.view{padding-top:18px}
-.h2row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
-.h2row h2{font-size:32px;font-weight:800}
-.mut{color:var(--mut)}
-</style>
-<nav class="tabs" aria-label="Seções"><div class="wrap" role="tablist">
- <button class="tab" role="tab" data-v="semana">Semana</button>
- <button class="tab" role="tab" data-v="feed">Feed</button>
- <button class="tab" role="tab" data-v="ranking">Ranking</button>
-</div></nav>
-
-<main class="wrap">
-<div class="note" id="note" role="status">Carregando o mural da equipe…</div>
-
-<style>
-.wk{display:flex;align-items:center;gap:6px}
-.wk button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px;font-weight:700}
-.wk button:disabled{opacity:.35;cursor:default}
-.wk b{min-width:9.5em;text-align:center;font-weight:700;white-space:nowrap}
-.tbl{background:var(--blue);border-radius:14px;padding:7px;box-shadow:0 10px 0 -4px var(--blue2)}
-.tin{border:2px solid rgba(255,255,255,.92);border-radius:8px;color:#fff;overflow:hidden}
-.net{height:12px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 1px,transparent 1px 6px),repeating-linear-gradient(0deg,rgba(255,255,255,.55) 0 1px,transparent 1px 6px);border-bottom:3px solid #fff}
-.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px 14px;align-items:center;padding:12px 14px;border-top:1px solid rgba(255,255,255,.2)}
-.row:first-of-type{border-top:0}
-.row .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row .st{font-size:14px;opacity:.85}
+#v-semana{height:100%;display:flex;flex-direction:column}
+.tbl{flex:1;min-height:0;background:var(--blue);border-radius:14px;padding:6px;display:flex}
+.tin{flex:1;border:2px solid rgba(255,255,255,.92);border-radius:8px;color:#fff;overflow-y:auto;overscroll-behavior:contain}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:9px 10px;border-top:1px solid rgba(255,255,255,.2)}
+.row:first-child{border-top:0}
+.row .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}
+.row .st{font-size:13px;opacity:.85}
 .row .st.ok{opacity:1;color:#ffd3b8;font-weight:700}
-.balls{display:flex;gap:6px;align-items:center}
-.b{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.5)}
-.b.on{border-color:transparent;background:radial-gradient(circle at 34% 30%,#ffc29c,var(--ball) 52%,#cf4a04);box-shadow:0 3px 0 rgba(0,0,0,.25)}
-.xtra{font-size:13px;font-weight:700;opacity:.8;white-space:nowrap}
-.tmc{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.14);border-radius:99px;padding:4px 10px;font-weight:700;white-space:nowrap}
+.balls{display:flex;gap:5px;align-items:center}
+.b{width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.5);display:inline-block}
+.b.on{border-color:transparent;background:radial-gradient(circle at 34% 30%,#ffc29c,var(--ball) 52%,#cf4a04);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.xtra{font-size:12px;font-weight:700;opacity:.8}
+.tmc{display:flex;align-items:center;gap:3px;background:rgba(255,255,255,.14);border-radius:99px;padding:3px 8px;font-weight:700;font-size:14px}
+.tmc .ic{width:15px;height:15px}
 .tmc.z{opacity:.45}
-.empty{padding:28px 16px;text-align:center}
-.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:20px;font-size:15px;color:var(--mut)}
-.legend span{display:flex;align-items:center;gap:8px}
-.legend .b{width:16px;height:16px}
-.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff;background:hsl(var(--h,210) 55% 42%);flex:none;border:2px solid rgba(255,255,255,.7)}
-@media(max-width:520px){.row{grid-template-columns:auto minmax(0,1fr) auto;padding:12px 10px}.row .tmc{grid-column:3;grid-row:2;justify-self:end}.row .balls{grid-column:3;grid-row:1}.b{width:21px;height:21px}}
+.empty{padding:26px 14px;text-align:center}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:13px;color:var(--mut)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend .b{width:13px;height:13px}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff;background:hsl(var(--h,210) 55% 42%);flex:none;border:2px solid rgba(255,255,255,.7)}
 </style>
 <section class="view" id="v-semana">
- <div class="h2row">
-  <h2>Placar da semana</h2>
-  <div class="wk"><button id="wPrev" aria-label="Semana anterior">‹</button><b id="wLbl"></b><button id="wNext" aria-label="Próxima semana">›</button></div>
- </div>
- <div class="tbl"><div class="tin"><div class="net"></div><div id="board"></div></div></div>
- <div class="legend">
-  <span><i class="b on"></i>musculação feita</span>
-  <span><i class="b" style="border-color:var(--mut)"></i>falta para a meta</span>
-  <span><svg class="ic" style="color:var(--ballk)"><use href="#i-tm"/></svg>treinos extras de tênis de mesa</span>
-  <span id="ruleTxt"></span>
- </div>
+ <div class="note" id="note" role="status">Carregando o mural da equipe…</div>
+ <div class="bar"><h2>Placar</h2><div class="nav2"><button id="wPrev" aria-label="Semana anterior">‹</button><b id="wLbl"></b><button id="wNext" aria-label="Próxima semana">›</button></div></div>
+ <div class="tbl"><div class="tin" id="board"></div></div>
+ <div class="legend"><span><i class="b on"></i>musculação</span><span><svg class="ic" style="color:var(--ballk);width:14px;height:14px"><use href="#i-tm"/></svg>TM extra</span><span id="ruleTxt"></span></div>
 </section>
 
 <style>
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;font-weight:600;font-size:15px;min-height:40px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 13px;font-weight:600;font-size:14px;min-height:38px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.feed{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
-.post{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
-.ph{aspect-ratio:1;background:var(--soft);display:grid;place-items:center;color:var(--mut);font-size:14px;border:0;padding:0;width:100%}
-.ph img{width:100%;height:100%;object-fit:cover;display:block}
-.pb{padding:12px 14px 10px;display:flex;flex-direction:column;gap:8px;flex:1}
-.who{display:flex;gap:10px;align-items:center}
-.who .av{border-color:transparent}
-.who b{display:block;line-height:1.2}
-.who small{color:var(--mut);font-size:13px}
-.tag{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.feed{display:flex;flex-direction:column;gap:14px;margin-top:12px}
+.post{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.who{display:flex;gap:9px;align-items:center;padding:9px 11px}
+.who .av{border-color:transparent;width:32px;height:32px}
+.who b{display:block;line-height:1.15;font-size:15px}
+.who small{color:var(--mut);font-size:12px}
+.tag{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
 .tag.musc{background:color-mix(in srgb,var(--blue) 14%,transparent);color:light-dark(var(--blue),#8fb4ff)}
 .tag.tm{background:color-mix(in srgb,var(--ball) 16%,transparent);color:var(--ballk)}
-.tag .ic{width:15px;height:15px}
-.cap{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
-.acts{display:flex;gap:8px;align-items:center;margin-top:auto}
-.kudo{display:flex;gap:6px;align-items:center;border:1px solid var(--line);background:none;border-radius:99px;padding:6px 12px;font-weight:700;min-height:40px}
+.tag .ic{width:14px;height:14px}
+.ph{display:grid;place-items:center;width:100%;aspect-ratio:4/3;max-height:42svh;background:var(--soft);color:var(--mut);font-size:13px;border:0;padding:0;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph.arch{aspect-ratio:auto;height:44px;max-height:none}
+.pb{padding:8px 11px 8px;display:flex;gap:8px;align-items:flex-start}
+.cap{margin:0;flex:1;font-size:15px;line-height:1.35;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.kudo{display:flex;gap:5px;align-items:center;border:1px solid var(--line);background:none;border-radius:99px;padding:5px 11px;font-weight:700;min-height:36px;font-size:14px}
 .kudo[aria-pressed=true]{color:var(--ballk);border-color:currentColor}
-.del{margin-left:auto;background:none;border:0;color:var(--mut);font-size:14px;min-height:40px;padding:0 6px;text-decoration:underline}
-.more{display:block;margin:22px auto 0}
+.del{background:none;border:0;color:var(--mut);font-size:13px;padding:0 0 8px 11px;text-decoration:underline;min-height:28px}
+.more{display:block;margin:16px auto 0}
 </style>
 <section class="view" id="v-feed" hidden>
- <div class="h2row">
-  <h2>Feed da equipe</h2>
-  <div class="chips" id="fChips">
-   <button class="chip" data-f="all" aria-pressed="true">Todos</button>
-   <button class="chip" data-f="musc" aria-pressed="false">Musculação</button>
-   <button class="chip" data-f="tm" aria-pressed="false">Tênis de mesa</button>
-   <button class="chip" data-f="me" aria-pressed="false">Meus</button>
-  </div>
+ <div class="chips" id="fChips">
+  <button class="chip" data-f="all" aria-pressed="true">Todos</button>
+  <button class="chip" data-f="musc" aria-pressed="false">Musculação</button>
+  <button class="chip" data-f="tm" aria-pressed="false">Tênis de mesa</button>
+  <button class="chip" data-f="me" aria-pressed="false">Meus</button>
  </div>
  <div class="feed" id="feed"></div>
  <button class="chip more" id="moreBtn" hidden>Ver mais treinos</button>
 </section>
 
 <style>
-.pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;max-width:560px;margin:8px auto 26px}
+.pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;margin:12px 0 16px}
 .pod div{text-align:center}
-.pod .av{margin:0 auto 6px;width:48px;height:48px;font-size:17px;border-color:transparent}
-.pod b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pod .blk{margin-top:8px;background:var(--blue);color:#fff;border-radius:10px 10px 0 0;font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:34px;display:grid;place-items:center;border:2px solid #fff;border-bottom:0;box-shadow:0 0 0 2px var(--blue)}
-.pod .p1 .blk{height:118px;background:var(--ball)}.pod .p1 .av{width:58px;height:58px}
-.pod .p2 .blk{height:84px}.pod .p3 .blk{height:60px}
-.pts{color:var(--mut);font-size:14px;white-space:nowrap}
+.pod .av{margin:0 auto 4px;width:42px;height:42px;font-size:15px;border-color:transparent}
+.pod b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.pod .blk{margin-top:6px;background:var(--blue);color:#fff;border-radius:10px 10px 0 0;font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:28px;display:grid;place-items:center}
+.pod .p1 .blk{height:88px;background:var(--ball)}.pod .p2 .blk{height:64px}.pod .p3 .blk{height:46px}
+.pts{color:var(--mut);font-size:13px;white-space:nowrap}
 .rl{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.rl li{display:grid;grid-template-columns:2.2em auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
-.rl .pos{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:22px;color:var(--mut);text-align:right}
-.rl .av{border-color:transparent}
+.rl li{display:grid;grid-template-columns:1.8em auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line)}
+.rl .pos{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:20px;color:var(--mut);text-align:right}
+.rl .av{border-color:transparent;width:32px;height:32px}
 .rl .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rl .sub{display:block;font-size:13px;color:var(--mut);font-weight:500}
-.rl .big{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:26px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
-.rules{margin-top:28px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
-.rules h3{font-size:24px;margin-bottom:6px}
-.rules ul{margin:6px 0 0;padding-left:20px}
-.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;margin-top:14px}
-.cfg label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
-input[type=number],input[type=date],input[type=text],textarea{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;font-size:16px;width:100%}
-.btn{border:0;border-radius:99px;padding:12px 22px;font-weight:700;background:var(--blue);color:#fff;min-height:46px}
-.btn.alt{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
-.btn.or{background:var(--ball);color:#1b0d03}
-.btn:disabled{opacity:.5;cursor:default}
+.rl .sub{display:block;font-size:12px;color:var(--mut);font-weight:500}
+.rl .big{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:24px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.pnav{display:flex;justify-content:center;margin-top:10px}
 </style>
 <section class="view" id="v-ranking" hidden>
- <div class="h2row">
-  <h2>Ranking</h2>
-  <div class="chips" id="rChips">
-   <button class="chip" data-r="season" aria-pressed="true">Temporada</button>
-   <button class="chip" data-r="week" aria-pressed="false">Semana atual</button>
-  </div>
+ <div class="chips" id="rChips">
+  <button class="chip" data-r="week" aria-pressed="true">Semanal</button>
+  <button class="chip" data-r="month" aria-pressed="false">Mensal</button>
+  <button class="chip" data-r="year" aria-pressed="false">Anual</button>
+  <button class="chip" data-r="season" aria-pressed="false">Temporada</button>
  </div>
+ <div class="pnav"><div class="nav2"><button id="rPrev" aria-label="Período anterior">‹</button><b id="rLbl"></b><button id="rNext" aria-label="Próximo período">›</button></div></div>
  <div id="rank"></div>
- <div class="rules">
-  <h3>Como funciona a pontuação</h3>
-  <ul id="rulesList"></ul>
-  <form id="cfgForm" hidden>
+</section>
+
+<style>
+.box{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.box h3{font-size:22px;margin-bottom:8px}
+.box ul{margin:0;padding-left:18px;font-size:15px}
+.box li{margin-bottom:4px}
+.meRow{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.meRow .av{width:48px;height:48px;font-size:17px;border-color:transparent}
+.cfg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 12px}
+.cfg label,.fl{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+input[type=number],input[type=date],input[type=text],input[type=email],input[type=password],textarea{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;font-size:16px;width:100%}
+.btn{border:0;border-radius:99px;padding:11px 20px;font-weight:700;background:var(--blue);color:#fff;min-height:44px}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.or{background:var(--ball);color:#1b0d03}
+.btn:disabled{opacity:.5}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.small{font-size:13px;margin:8px 0 0}
+</style>
+<section class="view" id="v-perfil" hidden>
+ <div class="box">
+  <div class="meRow"><span class="av" id="pAv"></span><div><b id="pName"></b><div class="mut" style="font-size:13px" id="pMail"></div></div></div>
+  <label class="fl">Nome que aparece para a equipe<input type="text" id="pNick" maxlength="30" autocomplete="nickname"></label>
+  <div class="btns" style="margin-top:10px"><button class="btn" id="pSave">Salvar nome</button><button class="btn alt" id="pOut">Sair da conta</button></div>
+  <p class="small mut" id="pMsg"></p>
+ </div>
+ <div class="box"><h3>Regras</h3><ul id="rulesList"></ul></div>
+ <div class="box" id="adminBox" hidden>
+  <h3>Administração</h3>
+  <form id="cfgForm">
    <div class="cfg">
-    <label>Pontos por musculação<input type="number" id="cPM" min="0" max="50" step="1"></label>
-    <label>Meta semanal (musculações)<input type="number" id="cCap" min="1" max="7" step="1"></label>
-    <label>Pontos por treino extra de TM<input type="number" id="cPT" min="0" max="50" step="1"></label>
-    <label>Bônus por bater a meta<input type="number" id="cBon" min="0" max="50" step="1"></label>
-    <label>Início da temporada<input type="date" id="cSeason"></label>
+    <label>Pontos por musculação<input type="number" id="cPM" min="0" max="50" step="1" inputmode="numeric"></label>
+    <label>Meta semanal<input type="number" id="cCap" min="1" max="7" step="1" inputmode="numeric"></label>
+    <label>Pontos por TM extra<input type="number" id="cPT" min="0" max="50" step="1" inputmode="numeric"></label>
+    <label>Bônus da meta<input type="number" id="cBon" min="0" max="50" step="1" inputmode="numeric"></label>
+    <label style="grid-column:1/-1">Início da temporada<input type="date" id="cSeason"></label>
    </div>
-   <p class="mut" style="font-size:14px;margin:10px 0">Só administradores veem e alteram estes valores. A pontuação de todos é recalculada na hora.</p>
    <button class="btn" type="submit">Salvar regras</button>
   </form>
+  <div class="btns" style="margin-top:14px"><button class="btn alt" id="xBtn">Copiar extrato da semana</button><button class="btn alt" id="aBtn">Arquivar fotos antigas</button></div>
+  <p class="small mut" id="aMsg">Fotos de treinos com mais de 14 dias são apagadas sozinhas quando um administrador abre o app. O treino, a legenda e os pontos continuam salvos.</p>
  </div>
 </section>
 </main>
 
 <style>
-.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:8;display:flex;align-items:center;gap:8px;background:var(--ball);color:#1b0d03;border:0;border-radius:99px;padding:14px 22px 14px 18px;font-weight:800;font-size:17px;box-shadow:0 6px 0 #c24604,0 10px 24px rgba(0,0,0,.25);min-height:56px;transition:transform .15s}
-.fab:active{transform:translateY(3px);box-shadow:0 3px 0 #c24604}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;border-top:1px solid var(--line);background:var(--bg);padding:4px max(4px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 4px) max(4px,env(safe-area-inset-left))}
+.tab{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;color:var(--mut);padding:6px 0;min-height:52px}
+.tab .ic{width:22px;height:22px}
+.tab[aria-selected=true]{color:var(--blue)}
+:root[data-x] .tab[aria-selected=true]{color:var(--ink)}
+.post-btn{justify-self:center;width:60px;height:60px;border-radius:50%;border:0;background:var(--ball);color:#1b0d03;display:grid;place-items:center;box-shadow:0 5px 0 #c24604,0 8px 18px rgba(0,0,0,.25);margin-bottom:6px;transform:translateY(-10px);transition:transform .12s}
+.post-btn:active{transform:translateY(-7px);box-shadow:0 2px 0 #c24604}
+.post-btn .ic{width:28px;height:28px}
+</style>
+<nav class="tabs" aria-label="Seções">
+ <button class="tab" data-v="semana"><svg class="ic"><use href="#i-board"/></svg>Placar</button>
+ <button class="tab" data-v="feed"><svg class="ic"><use href="#i-feed"/></svg>Feed</button>
+ <button class="post-btn" id="fab" aria-label="Registrar treino"><svg class="ic"><use href="#i-plus"/></svg></button>
+ <button class="tab" data-v="ranking"><svg class="ic"><use href="#i-rank"/></svg>Ranking</button>
+ <button class="tab" data-v="perfil"><svg class="ic"><use href="#i-me"/></svg>Perfil</button>
+</nav>
+</div>
+
+<style>
 .sheet{position:fixed;inset:0;z-index:20;display:grid;align-items:end;justify-items:center}
 .sheet-bg{position:absolute;inset:0;background:rgba(5,10,20,.55)}
-.card{position:relative;background:var(--bg);width:min(560px,100%);max-height:92svh;overflow:auto;border-radius:18px 18px 0 0;padding:20px max(18px,env(safe-area-inset-left)) max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
-@media(min-width:640px){.sheet{align-items:center}.card{border-radius:18px}}
-.card h2{font-size:32px;font-weight:800}
-.pick{border:2px dashed var(--line);border-radius:14px;min-height:170px;display:grid;place-items:center;text-align:center;color:var(--mut);cursor:pointer;overflow:hidden;background:var(--soft);font-weight:600}
-.pick img{width:100%;max-height:340px;object-fit:contain;display:block}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.seg button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:700}
-.seg button .ic{width:28px;height:28px}
-.seg button small{font-weight:500;color:var(--mut);font-size:13px}
+.card{position:relative;background:var(--bg);width:min(640px,100%);max-height:94dvh;overflow:auto;overscroll-behavior:contain;border-radius:18px 18px 0 0;padding:18px max(16px,env(safe-area-inset-left)) calc(env(safe-area-inset-bottom) + 16px);display:flex;flex-direction:column;gap:12px}
+.card h2{font-size:28px;font-weight:800}
+.pick{border:2px dashed var(--line);border-radius:14px;height:30dvh;min-height:150px;display:grid;place-items:center;text-align:center;color:var(--mut);cursor:pointer;overflow:hidden;background:var(--soft);font-weight:600;padding:8px}
+.pick img{width:100%;height:100%;object-fit:contain;display:block}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:700}
+.seg button .ic{width:26px;height:26px}
+.seg button small{font-weight:500;color:var(--mut);font-size:12px}
 .seg button[aria-pressed=true][data-t=musc]{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,var(--card))}
 .seg button[aria-pressed=true][data-t=tm]{border-color:var(--ball);background:color-mix(in srgb,var(--ball) 12%,var(--card))}
 .hint{font-size:14px;color:var(--mut);margin:0}
 .hint.hot{color:var(--ballk);font-weight:600}
-.acts2{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
-.lbl{font-weight:700;font-size:15px;margin-bottom:-6px}
-.lb{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.9);display:grid;place-items:center;padding:16px;border:0;width:100%}
-.lb img{max-width:100%;max-height:90svh;object-fit:contain}
-</style>
-<button class="fab" id="fab"><svg class="ic" style="width:20px;height:20px"><use href="#i-plus"/></svg>Registrar treino</button>
-
-<div class="sheet" id="compose" hidden>
- <div class="sheet-bg" data-close></div>
- <form class="card" id="cForm" aria-labelledby="cTitle">
-  <h2 id="cTitle">Registrar treino</h2>
-  <label class="pick" id="pick" for="cFile"><span id="pickTxt">Toque para escolher ou tirar uma foto</span><img id="pickImg" alt="Prévia da foto" hidden></label>
-  <input type="file" id="cFile" accept="image/*" hidden>
-  <div class="lbl">Tipo de treino</div>
-  <div class="seg" id="cType">
-   <button type="button" data-t="musc" aria-pressed="false"><svg class="ic" style="color:var(--blue)"><use href="#i-musc"/></svg>Musculação<small>conta para a meta semanal</small></button>
-   <button type="button" data-t="tm" aria-pressed="false"><svg class="ic" style="color:var(--ball)"><use href="#i-tm"/></svg>Tênis de mesa<small>treino extra, pontos extras</small></button>
-  </div>
-  <div class="lbl">Quando foi</div>
-  <div class="chips" id="cDate"></div>
-  <div class="lbl"><label for="cCap2">Legenda</label></div>
-  <textarea id="cCap2" rows="3" maxlength="280" placeholder="Ex.: treino de pernas + core, 1h"></textarea>
-  <p class="hint" id="cHint"></p>
-  <div class="acts2"><button type="button" class="btn alt" data-close>Cancelar</button><button type="submit" class="btn or" id="cSend">Publicar</button></div>
- </form>
-</div>
-
-<style>
-.gate{position:fixed;inset:0;z-index:40;background:var(--blue);overflow:auto;display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-left)) max(24px,env(safe-area-inset-bottom))}
-.gate::before{content:"";position:fixed;inset:10px;border:3px solid rgba(255,255,255,.9);border-radius:6px;pointer-events:none}
-.gcard{position:relative;background:var(--bg);border-radius:18px;width:min(440px,100%);padding:22px 20px;display:flex;flex-direction:column;gap:12px}
-.gcard h2{font-size:34px;font-weight:800}
-.gcard label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
+.acts2{display:flex;gap:8px;justify-content:flex-end}
+.acts2 .btn{flex:1}
+.lb{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:16px;border:0;width:100%}
+.lb img{max-width:100%;max-height:90dvh;object-fit:contain}
+.gate{position:fixed;inset:0;z-index:40;background:var(--blue);overflow:auto;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 20px)}
+.gcard{background:var(--bg);border-radius:18px;width:min(440px,100%);padding:20px 18px;display:flex;flex-direction:column;gap:11px}
+.gcard h2{font-size:32px;font-weight:800}
 .gtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--soft);padding:4px;border-radius:99px}
-.gtabs button{border:0;background:none;border-radius:99px;padding:10px;font-weight:700;color:var(--mut);min-height:44px}
+.gtabs button{border:0;background:none;border-radius:99px;padding:9px;font-weight:700;color:var(--mut);min-height:42px}
 .gtabs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .err{color:#c62f2f;font-weight:600;font-size:14px;margin:0}
-input[type=email],input[type=password]{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;font-size:16px;width:100%}
-.gkick{color:#fff;font-weight:600;text-align:center;margin:0 0 10px;position:relative}
+.gkick{color:#fff;font-weight:600;text-align:center;margin:0 0 10px}
 </style>
 <div class="gate" id="gate" hidden>
- <div>
+ <div style="width:100%;display:grid;justify-items:center">
   <p class="gkick">Tênis de Mesa EPM</p>
   <form class="gcard" id="aForm">
    <h2>Desafio de treinos</h2>
    <div class="gtabs" id="aTabs"><button type="button" data-m="in" aria-pressed="true">Entrar</button><button type="button" data-m="up" aria-pressed="false">Criar conta</button></div>
-   <label>E-mail<input type="email" id="aEmail" autocomplete="email" required></label>
-   <label>Senha<input type="password" id="aPass" autocomplete="current-password" minlength="6" required></label>
-   <label class="up" hidden>Nome ou apelido<input type="text" id="aNick" maxlength="30" autocomplete="nickname"></label>
-   <label class="up" hidden>Código da equipe<input type="text" id="aCode" autocomplete="off" autocapitalize="characters"></label>
+   <label class="fl">E-mail<input type="email" id="aEmail" autocomplete="email" required></label>
+   <label class="fl">Senha<input type="password" id="aPass" autocomplete="current-password" minlength="6" required></label>
+   <label class="fl up" hidden>Nome ou apelido<input type="text" id="aNick" maxlength="30" autocomplete="nickname"></label>
+   <label class="fl up" hidden>Código da equipe<input type="text" id="aCode" autocomplete="off" autocapitalize="characters"></label>
    <p class="hint up" hidden>Peça o código da equipe ao organizador. Ele serve para só atletas do time entrarem.</p>
    <p class="err" id="aErr" role="alert"></p>
    <button class="btn or" type="submit" id="aSend">Entrar</button>
@@ -292,15 +274,32 @@ input[type=email],input[type=password]{border:1px solid var(--line);background:v
  </div>
 </div>
 
-<div class="sheet" id="join" hidden>
+<div class="sheet" id="compose" hidden>
  <div class="sheet-bg" data-close></div>
+ <form class="card" id="cForm">
+  <h2>Registrar treino</h2>
+  <label class="pick" for="cFile"><span id="pickTxt">Toque para escolher ou tirar uma foto</span><img id="pickImg" alt="Prévia da foto" hidden></label>
+  <input type="file" id="cFile" accept="image/*" hidden>
+  <div class="seg" id="cType">
+   <button type="button" data-t="musc" aria-pressed="false"><svg class="ic" style="color:var(--blue)"><use href="#i-musc"/></svg>Musculação<small>conta para a meta</small></button>
+   <button type="button" data-t="tm" aria-pressed="false"><svg class="ic" style="color:var(--ball)"><use href="#i-tm"/></svg>Tênis de mesa<small>treino extra</small></button>
+  </div>
+  <div class="chips" id="cDate"></div>
+  <textarea id="cCap2" rows="2" maxlength="280" placeholder="Legenda: ex. treino de pernas + core, 1h" aria-label="Legenda"></textarea>
+  <p class="hint" id="cHint"></p>
+  <div class="acts2"><button type="button" class="btn alt" data-close>Cancelar</button><button type="submit" class="btn or" id="cSend">Publicar</button></div>
+ </form>
+</div>
+
+<div class="sheet" id="join" hidden>
+ <div class="sheet-bg"></div>
  <form class="card" id="jForm">
-  <h2 id="jTitle">Meu perfil</h2>
-  <p class="mut" style="margin:0" id="jSub">Esse nome aparece no placar, no feed e no ranking da equipe.</p>
+  <h2>Entrar na equipe</h2>
+  <p class="mut" style="margin:0">Digite seu nome e o código da equipe que o organizador passou.</p>
   <input type="text" id="jNick" maxlength="30" placeholder="Seu nome ou apelido" autocomplete="nickname">
-  <input type="text" id="jCode" placeholder="Código da equipe" autocomplete="off" hidden>
+  <input type="text" id="jCode" placeholder="Código da equipe" autocomplete="off">
   <p class="err" id="jErr" role="alert"></p>
-  <div class="acts2"><button type="button" class="btn alt" id="jOut">Sair da conta</button><button type="button" class="btn alt" data-close id="jCancel">Cancelar</button><button type="submit" class="btn">Salvar</button></div>
+  <div class="acts2"><button type="button" class="btn alt" id="jOut">Sair</button><button type="submit" class="btn">Entrar</button></div>
  </form>
 </div>
 
@@ -330,14 +329,14 @@ const parseYmd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,
 const mondayOf=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const MESL=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const DIA=['dom','seg','ter','qua','qui','sex','sáb'];
-const weekLabel=m=>{const e=addDays(m,6);return m.getMonth()===e.getMonth()?`seg ${m.getDate()} a dom ${e.getDate()} de ${MES[e.getMonth()]}`:`seg ${m.getDate()} ${MES[m.getMonth()]} a dom ${e.getDate()} ${MES[e.getMonth()]}`};
-const S={me:null,isMember:false,isAdmin:false,posts:[],members:{},admins:new Set(),kudos:{},cfg:{pM:1,cap:3,pT:1,bonus:0,seasonStart:''},week:mondayOf(new Date()),view:'semana',filter:'all',rank:'season',shown:20,ready:false};
+const weekLabel=m=>{const e=addDays(m,6);return m.getMonth()===e.getMonth()?`${m.getDate()} a ${e.getDate()} ${MES[e.getMonth()]}`:`${m.getDate()} ${MES[m.getMonth()]} a ${e.getDate()} ${MES[e.getMonth()]}`};
+const S={me:null,email:'',isMember:false,isAdmin:false,posts:[],members:{},kudos:{},cfg:{pM:1,cap:3,pT:1,bonus:0,seasonStart:''},week:mondayOf(new Date()),view:'semana',filter:'all',rank:'week',rOff:0,shown:15,ready:false};
 const urls=new Map();
 const today=()=>ymd(new Date());
 const curMon=()=>ymd(mondayOf(new Date()));
 const hasDay=(uid,date,type)=>S.posts.some(p=>p.uid===uid&&p.date===date&&p.type===type);
-
 const hue=u=>{let h=0;for(const c of u)h=(h*31+c.charCodeAt(0))%360;return h};
 const name=u=>(S.members[u]&&S.members[u].nick)||'Atleta';
 const ini=u=>name(u).split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'A';
@@ -348,43 +347,51 @@ function rel(ms){const m=Math.round((Date.now()-ms)/60000);if(m<1)return'agora';
 function dayLbl(s){if(s===today())return'Hoje';if(s===ymd(addDays(new Date(),-1)))return'Ontem';const d=parseYmd(s);return`${DIA[d.getDay()]}, ${d.getDate()} ${MES[d.getMonth()]}`}
 function note(t,warn){const n=$('#note');n.hidden=!t;n.textContent=t||'';n.classList.toggle('warn',!!warn)}
 
-function inSeason(p){return!S.cfg.seasonStart||p.date>=S.cfg.seasonStart}
+/* ---------- pontuação ---------- */
 function stats(list){const st={},seen=new Set();for(const p of list){const key=p.uid+'|'+p.date+'|'+p.type;if(seen.has(key))continue;seen.add(key);const u=st[p.uid]||(st[p.uid]={});const w=u[p.wk]||(u[p.wk]={m:0,t:0});if(p.type==='musc')w.m++;else w.t++}return st}
 const ptsW=w=>w?Math.min(w.m,S.cfg.cap)*S.cfg.pM+w.t*S.cfg.pT+(w.m>=S.cfg.cap?S.cfg.bonus:0):0;
 function uids(){const s=new Set(Object.keys(S.members));for(const p of S.posts)s.add(p.uid);return[...s]}
+function period(kind,off){
+ const now=new Date();
+ if(kind==='week'){const a=addDays(mondayOf(now),7*off);return{from:ymd(a),to:ymd(addDays(a,6)),label:off===0?'Esta semana':weekLabel(a)}}
+ if(kind==='month'){const a=new Date(now.getFullYear(),now.getMonth()+off,1),b=new Date(a.getFullYear(),a.getMonth()+1,0);return{from:ymd(a),to:ymd(b),label:`${MESL[a.getMonth()]} ${a.getFullYear()}`}}
+ if(kind==='year'){const y=now.getFullYear()+off;return{from:`${y}-01-01`,to:`${y}-12-31`,label:String(y)}}
+ return{from:S.cfg.seasonStart||'0000-01-01',to:'9999-12-31',label:S.cfg.seasonStart?`Desde ${dayLbl(S.cfg.seasonStart).toLowerCase()}`:'Todos os treinos'};
+}
+function rankRows(from,to){
+ const st=stats(S.posts.filter(p=>p.date>=from&&p.date<=to));
+ return uids().map(u=>{let p=0,m=0,t=0,metas=0;for(const w of Object.values(st[u]||{})){p+=ptsW(w);m+=Math.min(w.m,7);t+=w.t;if(w.m>=S.cfg.cap)metas++}return{u,p,m,t,metas}})
+  .sort((a,b)=>b.p-a.p||b.t-a.t||name(a.u).localeCompare(name(b.u)));
+}
 
-/* ---------- desenho ---------- */
+/* ---------- telas ---------- */
 function renderHeader(){
  const st=stats(S.posts),wk=curMon(),all=uids();
  const done=all.filter(u=>st[u]&&st[u][wk]&&st[u][wk].m>=S.cfg.cap).length;
- $('#mDone').innerHTML=S.ready?`${done}<i>/${all.length}</i>`:'–';
- $('#mTot').textContent=S.ready?S.posts.filter(p=>p.wk===wk).length:'–';
- const b=$('#meBtn');
- if(S.me&&S.isMember){b.hidden=false;$('#meAv').outerHTML=av(S.me).replace('class="av"','class="av" id="meAv"');$('#meName').textContent=name(S.me)}
- else b.hidden=true;
+ const tot=S.posts.filter(p=>p.wk===wk).length;
+ $('#meter').innerHTML=S.ready?`Esta semana: <b>${done}/${all.length}</b> com a meta · <b>${tot}</b> ${plural(tot,'treino','treinos')}`:'Tênis de Mesa EPM';
 }
 function renderBoard(){
  const wk=ymd(S.week),isCur=wk===curMon(),st=stats(S.posts),cap=S.cfg.cap;
- $('#wLbl').textContent=isCur?'Esta semana (seg a dom)':weekLabel(S.week);
- $('#wLbl').title=weekLabel(S.week);
+ $('#wLbl').textContent=isCur?'Esta semana':weekLabel(S.week);
  $('#wNext').disabled=isCur;
  const rows=uids().map(u=>{const w=(st[u]&&st[u][wk])||{m:0,t:0};return{u,w,p:ptsW(w)}})
   .sort((a,b)=>(b.w.m>=cap)-(a.w.m>=cap)||b.p-a.p||b.w.m-a.w.m||name(a.u).localeCompare(name(b.u)));
- if(!rows.length){$('#board').innerHTML=`<div class="empty">${S.ready?'Ninguém entrou no desafio ainda. Toque em <b>Registrar treino</b> para começar.':'Carregando…'}</div>`;return}
+ if(!rows.length){$('#board').innerHTML=`<div class="empty">${S.ready?'Ninguém entrou no desafio ainda. Toque no <b>+</b> para registrar o primeiro treino.':'Carregando…'}</div>`;return}
  $('#board').innerHTML=rows.map(({u,w,p})=>{
   const on=Math.min(w.m,cap),miss=cap-on;
-  const balls=Array.from({length:cap},(_,i)=>`<i class="b${i<on?' on':''}"></i>`).join('')+(w.m>cap?`<span class="xtra" title="Musculações além da meta não pontuam">+${w.m-cap}</span>`:'');
+  const balls=Array.from({length:cap},(_,i)=>`<i class="b${i<on?' on':''}"></i>`).join('')+(w.m>cap?`<span class="xtra">+${w.m-cap}</span>`:'');
   const status=w.m>=cap?`<span class="st ok">Meta batida · ${p} pts</span>`:`<span class="st">${isCur?`Falta${miss>1?'m':''} ${miss}`:'Meta não cumprida'} · ${p} pts</span>`;
-  return`<div class="row">${av(u)}<div><div class="nm">${esc(name(u))}</div>${status}</div><div class="balls" aria-label="${on} de ${cap} musculações">${balls}</div><span class="tmc${w.t?'':' z'}" title="Treinos extras de tênis de mesa">${icon('tm')}${w.t}</span></div>`;
+  return`<div class="row">${av(u)}<div><div class="nm">${esc(name(u))}</div>${status}</div><div class="balls" aria-label="${on} de ${cap} musculações">${balls}</div><span class="tmc${w.t?'':' z'}">${icon('tm')}${w.t}</span></div>`;
  }).join('');
 }
 function rulesText(){const c=S.cfg;return[
- `Meta: ${c.cap} ${plural(c.cap,'musculação','musculações')} por semana. A semana começa na segunda e termina no domingo.`,
- 'Vale no máximo 1 musculação e 1 treino de tênis de mesa por dia para cada atleta (os dois no mesmo dia valem).',
+ `Meta: ${c.cap} ${plural(c.cap,'musculação','musculações')} por semana. A semana vai de segunda a domingo.`,
+ 'Vale no máximo 1 musculação e 1 treino de tênis de mesa por dia (os dois no mesmo dia valem).',
  `Cada musculação vale ${c.pM} ${plural(c.pM,'ponto','pontos')} até a meta; as que passarem da meta ficam registradas, mas não pontuam.`,
  `Cada treino extra de tênis de mesa vale +${c.pT} ${plural(c.pT,'ponto','pontos')}.`,
  c.bonus?`Bater a meta da semana dá +${c.bonus} de bônus.`:'',
- c.seasonStart?`A temporada conta treinos desde ${dayLbl(c.seasonStart).toLowerCase()}.`:'A temporada conta todos os treinos registrados.'
+ 'Treinos podem ser registrados até 2 dias depois. Fotos com mais de 14 dias são arquivadas; os pontos ficam.'
 ].filter(Boolean)}
 function renderFeed(){
  let list=S.posts.slice().sort((a,b)=>b.createdAt-a.createdAt);
@@ -392,65 +399,69 @@ function renderFeed(){
  if(S.filter==='me')list=list.filter(p=>p.uid===S.me);
  const shown=list.slice(0,S.shown);
  $('#moreBtn').hidden=list.length<=S.shown;
- if(!shown.length){$('#feed').innerHTML=`<div class="empty mut" style="grid-column:1/-1">${S.ready?(S.posts.length?'Nenhum treino com esse filtro.':'Nenhum treino publicado ainda. O primeiro post abre o placar!'):'Carregando…'}</div>`;return}
+ if(!shown.length){$('#feed').innerHTML=`<div class="empty mut">${S.ready?(S.posts.length?'Nenhum treino com esse filtro.':'Nenhum treino publicado ainda. O primeiro post abre o placar!'):'Carregando…'}</div>`;return}
  $('#feed').innerHTML=shown.map(p=>{
-  const k=S.kudos[p.id]||new Set(),n=k.size,mine=k.has(S.me);
-  const canDel=p.uid===S.me||S.isAdmin;
-  return`<article class="post"><button class="ph" data-ph="${esc(p.id)}" aria-label="Ampliar foto">Carregando foto…</button><div class="pb">
-   <div class="who">${av(p.uid)}<div><b>${esc(name(p.uid))}</b><small>${esc(dayLbl(p.date))} · ${esc(rel(p.createdAt))}</small></div>
-   <span class="tag ${p.type}">${icon(p.type)}${p.type==='musc'?'Musculação':'Tênis de mesa'}</span></div>
-   <p class="cap">${esc(p.caption)}</p>
-   <div class="acts"><button class="kudo" data-k="${esc(p.id)}" aria-pressed="${mine}" aria-label="Dar força">${icon('fire')}${n||''}</button>${canDel?`<button class="del" data-del="${esc(p.id)}">Excluir</button>`:''}</div>
-  </div></article>`}).join('');
- loadPhotos(shown);
+  const k=S.kudos[p.id]||new Set(),n=k.size,mine=k.has(S.me),canDel=p.uid===S.me||S.isAdmin;
+  return`<article class="post">
+   <div class="who">${av(p.uid)}<div><b>${esc(name(p.uid))}</b><small>${esc(dayLbl(p.date))} · ${esc(rel(p.createdAt))}</small></div><span class="tag ${p.type}">${icon(p.type)}${p.type==='musc'?'Musculação':'Tênis de mesa'}</span></div>
+   ${p.path?`<button class="ph" data-ph="${esc(p.id)}" aria-label="Ampliar foto">Carregando foto…</button>`:'<div class="ph arch">Foto arquivada (mais de 14 dias)</div>'}
+   <div class="pb"><p class="cap">${esc(p.caption)}</p><button class="kudo" data-k="${esc(p.id)}" aria-pressed="${mine}" aria-label="Dar força">${icon('fire')}${n||''}</button></div>
+   ${canDel?`<button class="del" data-del="${esc(p.id)}">Excluir</button>`:''}
+  </article>`}).join('');
+ loadPhotos(shown.filter(p=>p.path));
 }
 async function loadPhotos(list){
  const need=list.filter(p=>!urls.has(p.path)).map(p=>p.path);
  if(need.length){
   const {data}=await sb.storage.from('photos').createSignedUrls(need,60*60*6);
-  for(const r of data||[])if(r.signedUrl&&/^https:\/\//.test(r.signedUrl))urls.set(r.path,r.signedUrl);
+  for(const r of data||[])if(r&&r.signedUrl&&/^https:\/\//.test(r.signedUrl))urls.set(r.path,r.signedUrl);
   for(const p of need)if(!urls.has(p))urls.set(p,'x');
  }
  for(const p of list)document.querySelectorAll(`[data-ph="${CSS.escape(p.id)}"]`).forEach(el=>{
   const u=urls.get(p.path);if(!u)return;if(u==='x'){el.textContent='Foto indisponível';return}
-  if(el.querySelector('img'))return;const i=new Image();i.alt='Foto do treino';i.src=u;el.textContent='';el.appendChild(i);
+  if(el.querySelector('img'))return;const i=new Image();i.alt='Foto do treino';i.loading='lazy';i.src=u;el.textContent='';el.appendChild(i);
  });
 }
 function renderRank(){
- const week=S.rank==='week',wk=curMon();
- const st=stats(S.posts.filter(p=>week?p.wk===wk:inSeason(p)));
- const rows=uids().map(u=>{let p=0,m=0,t=0,metas=0;for(const w of Object.values(st[u]||{})){p+=ptsW(w);m+=w.m;t+=w.t;if(w.m>=S.cfg.cap)metas++}return{u,p,m,t,metas}})
-  .sort((a,b)=>b.p-a.p||b.t-a.t||name(a.u).localeCompare(name(b.u)));
- if(!rows.some(r=>r.p>0)){$('#rank').innerHTML=`<div class="empty mut">${S.ready?'Ainda sem pontos '+(week?'nesta semana':'na temporada')+'.':'Carregando…'}</div>`;return}
- const sub=r=>`${r.m} musc · ${r.t} TM${week?'':` · ${r.metas} ${plural(r.metas,'meta','metas')}`}`;
+ const pr=period(S.rank,S.rOff);
+ $('#rLbl').textContent=pr.label;$('#rNext').disabled=S.rOff>=0;
+ $('.pnav').hidden=S.rank==='season';
+ const rows=rankRows(pr.from,pr.to),week=S.rank==='week';
+ if(!rows.some(r=>r.p>0)){$('#rank').innerHTML=`<div class="empty mut">${S.ready?'Ainda sem pontos nesse período.':'Carregando…'}</div>`;return}
+ const sub=r=>`${r.m} musc · ${r.t} TM${week?(r.metas?' · meta batida':''):` · ${r.metas} ${plural(r.metas,'meta','metas')}`}`;
  const top=[rows[1],rows[0],rows[2]];
  $('#rank').innerHTML=`<div class="pod">${top.map((r,i)=>r?`<div class="p${[2,1,3][i]}">${av(r.u)}<b>${esc(name(r.u))}</b><span class="pts">${r.p} pts</span><div class="blk">${[2,1,3][i]}º</div></div>`:'<div></div>').join('')}</div>`+
   `<ol class="rl">${rows.map((r,i)=>`<li><span class="pos">${i+1}</span>${av(r.u)}<span class="nm">${esc(name(r.u))}<span class="sub">${sub(r)}</span></span><span class="big">${r.p}<small class="pts"> pts</small></span></li>`).join('')}</ol>`;
 }
-function renderRules(){
+function renderPerfil(){
+ if(!S.me)return;
+ $('#pAv').outerHTML=av(S.me).replace('class="av"','class="av" id="pAv"');
+ $('#pName').textContent=name(S.me);$('#pMail').textContent=S.email;
+ if(document.activeElement!==$('#pNick'))$('#pNick').value=S.isMember?name(S.me):'';
  $('#rulesList').innerHTML=rulesText().map(t=>`<li>${esc(t)}</li>`).join('');
- $('#ruleTxt').textContent=`Meta: ${S.cfg.cap} por semana`;
- const f=$('#cfgForm');f.hidden=!S.isAdmin;
- if(S.isAdmin&&!f.contains(document.activeElement)){$('#cPM').value=S.cfg.pM;$('#cCap').value=S.cfg.cap;$('#cPT').value=S.cfg.pT;$('#cBon').value=S.cfg.bonus;$('#cSeason').value=S.cfg.seasonStart}
+ $('#adminBox').hidden=!S.isAdmin;
+ if(S.isAdmin&&!$('#cfgForm').contains(document.activeElement)){$('#cPM').value=S.cfg.pM;$('#cCap').value=S.cfg.cap;$('#cPT').value=S.cfg.pT;$('#cBon').value=S.cfg.bonus;$('#cSeason').value=S.cfg.seasonStart}
 }
-function render(){renderHeader();renderRules();if(S.view==='semana')renderBoard();else if(S.view==='feed')renderFeed();else renderRank()}
+function render(){renderHeader();$('#ruleTxt').textContent=`meta: ${S.cfg.cap} por semana`;
+ if(S.view==='semana')renderBoard();else if(S.view==='feed')renderFeed();else if(S.view==='ranking')renderRank();else renderPerfil()}
 
-function go(v){if(!['semana','feed','ranking'].includes(v))v='semana';S.view=v;
+function go(v){if(!['semana','feed','ranking','perfil'].includes(v))v='semana';S.view=v;
  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.v===v));
- for(const id of['semana','feed','ranking'])$('#v-'+id).hidden=id!==v;render()}
-document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{location.hash=t.dataset.v}));
+ for(const id of['semana','feed','ranking','perfil'])$('#v-'+id).hidden=id!==v;$('#main').scrollTop=0;render()}
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{if(location.hash.slice(1)===t.dataset.v)go(t.dataset.v);else location.hash=t.dataset.v}));
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 $('#wPrev').onclick=()=>{S.week=addDays(S.week,-7);renderBoard()};
 $('#wNext').onclick=()=>{S.week=addDays(S.week,7);renderBoard()};
-$('#fChips').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;S.filter=b.dataset.f;S.shown=20;document.querySelectorAll('#fChips .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));renderFeed()};
-$('#rChips').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;S.rank=b.dataset.r;document.querySelectorAll('#rChips .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));renderRank()};
-$('#moreBtn').onclick=()=>{S.shown+=20;renderFeed()};
+$('#fChips').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;S.filter=b.dataset.f;S.shown=15;document.querySelectorAll('#fChips .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));renderFeed()};
+$('#rChips').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;S.rank=b.dataset.r;S.rOff=0;document.querySelectorAll('#rChips .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));renderRank()};
+$('#rPrev').onclick=()=>{S.rOff--;renderRank()};
+$('#rNext').onclick=()=>{if(S.rOff<0)S.rOff++;renderRank()};
+$('#moreBtn').onclick=()=>{S.shown+=15;renderFeed()};
 const open=id=>{$('#'+id).hidden=false};
 const close=id=>{$('#'+id).hidden=true};
 document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target.closest('[data-close]'))s.hidden=true}));
-addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.sheet').forEach(s=>s.hidden=true);$('#lb').hidden=true}});
 
-const MSG={codigo_invalido:'Código da equipe incorreto.',data_invalida:'A data do treino precisa ser de hoje, ontem ou anteontem.',foto_invalida:'Não foi possível vincular a foto. Tente de novo.',apelido_vazio:'Escreva seu nome ou apelido.'};
+const MSG={codigo_invalido:'Código da equipe incorreto.',data_invalida:'A data do treino precisa ser de hoje, ontem ou anteontem.',foto_invalida:'Não foi possível vincular a foto. Tente de novo.',apelido_vazio:'Escreva seu nome ou apelido.',sem_permissao:'Só administradores podem fazer isso.'};
 function errMsg(e){const m=(e&&(e.message||e.error_description))||'';for(const k in MSG)if(m.includes(k))return MSG[k];
  if(e&&e.code==='23505')return'Você já registrou esse tipo de treino nesse dia. Vale 1 musculação e 1 treino de tênis de mesa por dia.';
  if(/Invalid login credentials/i.test(m))return'E-mail ou senha incorretos.';
@@ -468,40 +479,34 @@ $('#aTabs').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b
  $('#aForgot').hidden=mode==='up';$('#aSend').textContent=mode==='up'?'Criar conta e entrar':'Entrar';
  $('#aPass').autocomplete=mode==='up'?'new-password':'current-password';$('#aErr').textContent=''};
 $('#aForm').addEventListener('submit',async e=>{e.preventDefault();
- const email=$('#aEmail').value.trim(),pass=$('#aPass').value,nick=$('#aNick').value.trim(),code=$('#aCode').value.trim();
- const err=$('#aErr');err.textContent='';
+ const email=$('#aEmail').value.trim(),pass=$('#aPass').value,nick=$('#aNick').value.trim(),code=$('#aCode').value.trim(),err=$('#aErr');
+ err.textContent='';
  if(mode==='up'&&(!nick||!code)){err.textContent='Preencha nome e código da equipe.';return}
  $('#aSend').disabled=true;
  try{
   if(mode==='up'){
    const {data,error}=await sb.auth.signUp({email,password:pass});if(error)throw error;
-   if(!data.session){err.textContent='Conta criada, mas falta confirmar o e-mail. Avise o organizador para desligar a confirmação de e-mail.';return}
-   const r=await sb.rpc('join_team',{p_code:code,p_nick:nick});if(r.error){err.textContent=errMsg(r.error)+' Você pode corrigir depois de entrar.';}
+   if(!data.session){err.textContent='Conta criada, mas falta confirmar o e-mail. Avise o organizador.';return}
+   const r=await sb.rpc('join_team',{p_code:code,p_nick:nick});if(r.error)err.textContent=errMsg(r.error);
   }else{const {error}=await sb.auth.signInWithPassword({email,password:pass});if(error)throw error}
   await boot();
  }catch(x){err.textContent=errMsg(x)}finally{$('#aSend').disabled=false}
 });
 
-/* ---------- perfil / entrar na equipe ---------- */
-function openProfile(){
- const member=S.isMember;
- $('#jTitle').textContent=member?'Meu perfil':'Entrar na equipe';
- $('#jSub').textContent=member?'Esse nome aparece no placar, no feed e no ranking da equipe.':'Digite seu nome e o código da equipe que o organizador passou.';
- $('#jCode').hidden=member;$('#jCancel').hidden=!member;$('#jErr').textContent='';
- $('#jNick').value=member?name(S.me):'';open('join');
-}
-$('#meBtn').onclick=openProfile;
-$('#jOut').onclick=async()=>{await sb.auth.signOut();location.reload()};
+/* ---------- entrar na equipe / perfil ---------- */
+$('#jOut').onclick=$('#pOut').onclick=async()=>{await sb.auth.signOut();location.hash='';location.reload()};
 $('#jForm').addEventListener('submit',async e=>{e.preventDefault();
  const nick=$('#jNick').value.trim().slice(0,30);if(!nick){$('#jErr').textContent='Escreva seu nome ou apelido.';return}
- const r=S.isMember?await sb.from('members').update({nick}).eq('id',S.me):await sb.rpc('join_team',{p_code:$('#jCode').value.trim(),p_nick:nick});
+ const r=await sb.rpc('join_team',{p_code:$('#jCode').value.trim(),p_nick:nick});
  if(r.error){$('#jErr').textContent=errMsg(r.error);return}
  close('join');await boot();
 });
+$('#pSave').onclick=async()=>{const nick=$('#pNick').value.trim().slice(0,30);if(!nick)return;
+ const r=await sb.from('members').update({nick}).eq('id',S.me);$('#pMsg').textContent=r.error?errMsg(r.error):'Nome salvo.';if(!r.error)await loadData()};
 
 /* ---------- publicar ---------- */
 let C={img:null,type:null,date:today(),busy:false};
-$('#fab').onclick=()=>{if(!S.isMember){openProfile();return}openCompose()};
+$('#fab').onclick=()=>{if(!S.isMember){open('join');return}openCompose()};
 function openCompose(){
  C={img:null,type:null,date:today(),busy:false};
  $('#pickImg').hidden=true;$('#pickTxt').hidden=false;$('#pickTxt').textContent='Toque para escolher ou tirar uma foto';$('#cFile').value='';$('#cCap2').value='';
@@ -517,20 +522,20 @@ function hint(){
  const wk=ymd(mondayOf(parseYmd(C.date)));
  const m=new Set(S.posts.filter(p=>p.uid===S.me&&p.wk===wk&&p.type==='musc').map(p=>p.date)).size;
  if(hasDay(S.me,C.date,C.type)){$('#cSend').disabled=true;h.classList.add('hot');
-  h.textContent=C.type==='musc'?`Você já registrou uma musculação em ${dayLbl(C.date).toLowerCase()}. Vale só uma por dia; um treino de tênis de mesa no mesmo dia ainda pode ser registrado.`:`Você já registrou um treino de tênis de mesa em ${dayLbl(C.date).toLowerCase()}. Vale só um por dia; uma musculação no mesmo dia ainda pode ser registrada.`;return}
+  h.textContent=C.type==='musc'?`Você já registrou uma musculação em ${dayLbl(C.date).toLowerCase()}. Vale só uma por dia; um treino de tênis de mesa no mesmo dia ainda vale.`:`Você já registrou um treino de tênis de mesa em ${dayLbl(C.date).toLowerCase()}. Vale só um por dia; uma musculação no mesmo dia ainda vale.`;return}
  if(C.type==='tm'){h.textContent=`Treino extra de tênis de mesa: +${S.cfg.pT} ${plural(S.cfg.pT,'ponto','pontos')}.`;h.classList.add('hot');return}
- if(m>=S.cfg.cap){h.textContent=`Você já bateu a meta dessa semana (${m} musculações). Este treino fica registrado, mas não soma pontos.`;return}
+ if(m>=S.cfg.cap){h.textContent=`Você já bateu a meta dessa semana. Este treino fica registrado, mas não soma pontos.`;return}
  h.textContent=`Esta será sua ${m+1}ª musculação da semana, de ${S.cfg.cap} da meta.`;h.classList.add('hot');
 }
 async function compress(file){
  const url=URL.createObjectURL(file);
  try{
   const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
-  let max=1440,q=.8,blob=null;
+  let max=1280,q=.78,blob=null;
   for(let t=0;t<9;t++){
    const sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.round(img.naturalWidth*sc),h=Math.round(img.naturalHeight*sc);
    const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);
-   blob=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(blob&&blob.size<=450000)break;
+   blob=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(blob&&blob.size<=350000)break;
    if(q>.6)q-=.1;else max=Math.round(max*.8);
   }
   if(!blob||blob.size>1000000)throw new Error('big');return blob;
@@ -540,7 +545,7 @@ $('#cFile').addEventListener('change',async()=>{
  const f=$('#cFile').files[0];if(!f)return;
  $('#pickTxt').textContent='Preparando a foto…';$('#pickTxt').hidden=false;$('#pickImg').hidden=true;
  try{C.img=await compress(f);$('#pickImg').src=URL.createObjectURL(C.img);$('#pickImg').hidden=false;$('#pickTxt').hidden=true}
- catch(e){C.img=null;$('#pickTxt').textContent='Não consegui abrir essa imagem. Tente outra foto (JPG ou PNG).'}
+ catch(e){C.img=null;$('#pickTxt').textContent='Não consegui abrir essa imagem. Tente outra foto.'}
 });
 $('#cForm').addEventListener('submit',async e=>{e.preventDefault();
  if(C.busy)return;
@@ -550,13 +555,13 @@ $('#cForm').addEventListener('submit',async e=>{e.preventDefault();
  if(cap.length<2){h.textContent='Escreva uma legenda curta sobre o treino.';h.classList.add('hot');$('#cCap2').focus();return}
  if(hasDay(S.me,C.date,C.type)){hint();return}
  C.busy=true;$('#cSend').disabled=true;$('#cSend').textContent='Publicando…';
- const path=`${S.me}/${crypto.randomUUID()}.jpg`;let failed=false;
+ const path=`${S.me}/${crypto.randomUUID()}.jpg`;
  try{
   const up=await sb.storage.from('photos').upload(path,C.img,{contentType:'image/jpeg',upsert:false});if(up.error)throw up.error;
   const ins=await sb.from('posts').insert({type:C.type,train_date:C.date,caption:cap,photo_path:path});
   if(ins.error){await sb.storage.from('photos').remove([path]);throw ins.error}
-  close('compose');note('');await loadData();location.hash='feed';
- }catch(err){failed=true;h.textContent=errMsg(err);h.classList.add('hot')}
+  close('compose');await loadData();location.hash='feed';
+ }catch(err){h.textContent=errMsg(err);h.classList.add('hot')}
  finally{C.busy=false;$('#cSend').textContent='Publicar';$('#cSend').disabled=false}
 });
 
@@ -574,15 +579,38 @@ $('#feed').addEventListener('click',async e=>{
 $('#askYes').onclick=async()=>{
  const id=pendingDel;close('ask');const p=S.posts.find(x=>x.id===id);if(!p)return;
  const r=await sb.from('posts').delete().eq('id',id);if(r.error){note(errMsg(r.error),true);return}
- await sb.storage.from('photos').remove([p.path]);await loadData();
+ if(p.path)await sb.storage.from('photos').remove([p.path]);await loadData();
 };
 $('#lb').onclick=()=>{$('#lb').hidden=true};
+
+/* ---------- administração ---------- */
 $('#cfgForm').addEventListener('submit',async e=>{e.preventDefault();
  const n=(v,d,lo,hi)=>{v=Number(v);return Number.isFinite(v)?Math.min(hi,Math.max(lo,Math.round(v))):d};
  const row={p_m:n($('#cPM').value,1,0,50),cap:n($('#cCap').value,3,1,7),p_t:n($('#cPT').value,1,0,50),bonus:n($('#cBon').value,0,0,50),season_start:$('#cSeason').value||null};
  const r=await sb.from('config').update(row).eq('id',1);
- if(r.error)note(errMsg(r.error),true);else{document.activeElement.blur();note('Regras salvas. Pontuação recalculada.');await loadData()}
+ $('#aMsg').textContent=r.error?errMsg(r.error):'Regras salvas. A pontuação foi recalculada.';if(!r.error){document.activeElement.blur();await loadData()}
 });
+function extrato(){
+ const pr=period('week',0),rows=rankRows(pr.from,pr.to);
+ const lines=[`Extrato Treinos EPM · semana ${weekLabel(parseYmd(pr.from))}`,''];
+ rows.forEach((r,i)=>lines.push(`${i+1}. ${name(r.u)}: ${r.p} pts (${r.m} musc, ${r.t} TM)${r.metas?' · meta batida':''}`));
+ return lines.join('\n');
+}
+$('#xBtn').onclick=async()=>{try{await navigator.clipboard.writeText(extrato());$('#aMsg').textContent='Extrato copiado. É só colar na conversa.'}catch(e){$('#aMsg').textContent='Não consegui copiar automaticamente neste aparelho.'}};
+async function archiveOld(manual){
+ const lim=ymd(addDays(new Date(),-15));
+ const old=S.posts.filter(p=>p.path&&p.date<=lim);
+ if(!old.length){if(manual)$('#aMsg').textContent='Nenhuma foto com mais de 14 dias para arquivar.';return}
+ let n=0;
+ for(let i=0;i<old.length;i+=100){
+  const chunk=old.slice(i,i+100);
+  const rm=await sb.storage.from('photos').remove(chunk.map(p=>p.path));if(rm.error)break;
+  const r=await sb.rpc('archive_photos',{p_ids:chunk.map(p=>p.id)});if(!r.error)n+=Number(r.data)||0;
+ }
+ if(manual)$('#aMsg').textContent=`${n} ${plural(n,'foto arquivada','fotos arquivadas')}. Os treinos e os pontos continuam salvos.`;
+ if(n)await loadData();
+}
+$('#aBtn').onclick=()=>archiveOld(true);
 
 /* ---------- dados ---------- */
 async function loadKudos(){
@@ -591,33 +619,33 @@ async function loadKudos(){
 }
 async function loadData(){
  const [p,m,a,c]=await Promise.all([
-  sb.from('posts').select('id,user_id,type,train_date,caption,photo_path,created_at').order('created_at',{ascending:false}).limit(5000),
+  sb.from('posts').select('id,user_id,type,train_date,caption,photo_path,created_at').order('created_at',{ascending:false}).limit(10000),
   sb.from('members').select('id,nick'),sb.from('admins').select('user_id'),sb.from('config').select('*').eq('id',1).maybeSingle()]);
- if(p.error||m.error){note('Não consegui carregar o mural. Confira a conexão e recarregue a página.',true);return}
- S.posts=(p.data||[]).map(r=>({id:r.id,uid:r.user_id,type:r.type,date:r.train_date,caption:r.caption||'',path:r.photo_path,createdAt:Date.parse(r.created_at)||0,wk:ymd(mondayOf(parseYmd(r.train_date)))}));
+ if(p.error||m.error){note('Não consegui carregar o mural. Confira a conexão e abra o app de novo.',true);return}
+ S.posts=(p.data||[]).map(r=>({id:r.id,uid:r.user_id,type:r.type,date:r.train_date,caption:r.caption||'',path:r.photo_path||'',createdAt:Date.parse(r.created_at)||0,wk:ymd(mondayOf(parseYmd(r.train_date)))}));
  S.members={};for(const r of m.data||[])S.members[r.id]={nick:String(r.nick||'').slice(0,30)};
  S.isMember=!!S.members[S.me];
- S.admins=new Set((a.data||[]).map(r=>r.user_id));S.isAdmin=S.admins.has(S.me);
+ S.isAdmin=(a.data||[]).some(r=>r.user_id===S.me);
  if(c.data)S.cfg={pM:c.data.p_m,cap:c.data.cap,pT:c.data.p_t,bonus:c.data.bonus,seasonStart:c.data.season_start||''};
  await loadKudos();S.ready=true;render();
 }
-let chan=null,poll=null;
+let chan=null;
 async function boot(){
  const {data:{session}}=await sb.auth.getSession();
- if(!session){$('#gate').hidden=false;$('#fab').hidden=true;return}
- $('#gate').hidden=true;$('#fab').hidden=false;S.me=session.user.id;
+ if(!session){$('#gate').hidden=false;return}
+ $('#gate').hidden=true;S.me=session.user.id;S.email=session.user.email||'';
  await loadData();
- if(!S.isMember){note('Falta entrar na equipe: toque em Registrar treino e digite o código da equipe.',true);openProfile()}else note('');
+ if(!S.isMember){note('Falta entrar na equipe com o código.',true);open('join')}else note('');
+ if(S.isAdmin){let last='';try{last=localStorage.getItem('arch')||''}catch(e){}if(last!==today()){try{localStorage.setItem('arch',today())}catch(e){}archiveOld(false)}}
  if(!chan){let t=null;const re=()=>{clearTimeout(t);t=setTimeout(loadData,400)};
-  chan=sb.channel('mural').on('postgres_changes',{event:'*',schema:'public',table:'posts'},re).on('postgres_changes',{event:'*',schema:'public',table:'members'},re)
-   .on('postgres_changes',{event:'*',schema:'public',table:'kudos'},re).on('postgres_changes',{event:'*',schema:'public',table:'config'},re).subscribe();
-  poll=setInterval(()=>{if(!document.hidden)loadData()},90000);}
+  chan=sb.channel('mural');for(const tb of['posts','members','kudos','config'])chan.on('postgres_changes',{event:'*',schema:'public',table:tb},re);chan.subscribe();
+  setInterval(()=>{if(!document.hidden)loadData()},90000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadData()});}
 }
 go(location.hash.slice(1));
 boot();
-setInterval(()=>{if(S.view==='semana'&&ymd(S.week)>curMon())S.week=mondayOf(new Date());renderHeader()},60000);
+setInterval(()=>{if(ymd(S.week)>curMon())S.week=mondayOf(new Date());renderHeader()},60000);
 }
-
 </script>
 </body>
 </html>
