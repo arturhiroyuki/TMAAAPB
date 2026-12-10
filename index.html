@@ -75,6 +75,12 @@ main{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touc
 <main id="main">
 <style>
 #v-semana{height:100%;display:flex;flex-direction:column}
+.champ{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid color-mix(in srgb,var(--ball) 60%,var(--line));background:color-mix(in srgb,var(--ball) 10%,var(--card));border-radius:12px;padding:7px 12px;margin-bottom:10px;font-size:14px}
+.champ .cup{flex:none;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#ffc29c,var(--ball) 52%,#cf4a04)}
+.champ b{font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:800}
+.eqs{display:flex;gap:2px;background:var(--soft);padding:3px;border-radius:99px;flex:none}
+.eqs button{border:0;background:none;border-radius:99px;padding:6px 10px;font-weight:700;font-size:13px;color:var(--mut);min-height:34px}
+.eqs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .tbl{flex:1;min-height:0;background:var(--blue);border-radius:14px;padding:6px;display:flex}
 .tin{flex:1;border:2px solid rgba(255,255,255,.92);border-radius:8px;color:#fff;overflow-y:auto;overscroll-behavior:contain}
 .row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:9px 10px;border-top:1px solid rgba(255,255,255,.2)}
@@ -97,9 +103,10 @@ main{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touc
 </style>
 <section class="view" id="v-semana">
  <div class="note" id="note" role="status">Carregando o mural da equipe…</div>
- <div class="bar"><h2>Placar</h2><div class="nav2"><button id="wPrev" aria-label="Semana anterior">‹</button><b id="wLbl"></b><button id="wNext" aria-label="Próxima semana">›</button></div></div>
+ <button class="champ" id="champ" hidden></button>
+ <div class="bar"><div class="eqs" id="eqB"><button data-e="all" aria-pressed="true">Todos</button><button data-e="TMM" aria-pressed="false">TMM</button><button data-e="TMF" aria-pressed="false">TMF</button></div><div class="nav2"><button id="wPrev" aria-label="Semana anterior">‹</button><b id="wLbl"></b><button id="wNext" aria-label="Próxima semana">›</button></div></div>
  <div class="tbl"><div class="tin" id="board"></div></div>
- <div class="legend"><span><i class="b on"></i>musculação</span><span><svg class="ic" style="color:var(--ballk);width:14px;height:14px"><use href="#i-tm"/></svg>TM extra</span><span id="ruleTxt"></span></div>
+ <div class="legend"><span><i class="b on"></i>musculação</span><span><svg class="ic" style="color:var(--ballk);width:14px;height:14px"><use href="#i-tm"/></svg>treinos extras</span><span id="ruleTxt"></span></div>
 </section>
 
 <style>
@@ -117,9 +124,10 @@ main{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touc
 .tag.musc{background:color-mix(in srgb,var(--blue) 14%,transparent);color:light-dark(var(--blue),#8fb4ff)}
 .tag.tm{background:color-mix(in srgb,var(--ball) 16%,transparent);color:var(--ballk)}
 .tag .ic{width:14px;height:14px}
-.ph{display:grid;place-items:center;width:100%;aspect-ratio:4/3;max-height:42svh;background:var(--soft);color:var(--mut);font-size:13px;border:0;padding:0;overflow:hidden}
-.ph img{width:100%;height:100%;object-fit:cover;display:block}
-.ph.arch{aspect-ratio:auto;height:44px;max-height:none}
+.ph{display:grid;place-items:center;width:100%;min-height:200px;background:var(--soft);color:var(--mut);font-size:13px;border:0;padding:0;overflow:hidden}
+.ph:has(img){min-height:0}
+.ph img{width:100%;height:auto;max-height:50svh;object-fit:contain;display:block}
+.ph.arch{min-height:0;height:44px}
 .pb{padding:8px 11px 8px;display:flex;gap:8px;align-items:flex-start}
 .cap{margin:0;flex:1;font-size:15px;line-height:1.35;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .kudo{display:flex;gap:5px;align-items:center;border:1px solid var(--line);background:none;border-radius:99px;padding:5px 11px;font-weight:700;min-height:36px;font-size:14px}
@@ -154,8 +162,27 @@ main{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touc
 .rl .sub{display:block;font-size:12px;color:var(--mut);font-weight:500}
 .rl .big{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:24px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
 .pnav{display:flex;justify-content:center;margin-top:10px}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);padding:4px;border-radius:99px;margin-bottom:10px}
+.seg2 button{border:0;background:none;border-radius:99px;padding:8px 6px;font-weight:700;font-size:14px;color:var(--mut);min-height:40px}
+.seg2 button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tall{background:var(--blue);color:#fff;border-radius:14px;padding:12px 14px;margin:12px 0}
+.tall .pct,.tc .pct{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+.tch{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tch b{font-size:17px}
+.mb{height:12px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden;margin:8px 0 6px}
+.tall .mb{background:rgba(255,255,255,.22)}
+.mb i{display:block;height:100%;border-radius:99px;background:var(--ball)}
+.tcs{font-size:13px;color:var(--mut)}
+.tall .tcs{color:#dbe6ff}
+.tl{display:flex;flex-direction:column;gap:10px}
+.tc{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:11px 13px}
+.tc.top1{border-color:var(--ball)}
+.fine{font-size:12px;color:var(--mut);margin:12px 2px 0}
+select{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;font-size:16px;width:100%;color:var(--ink)}
 </style>
 <section class="view" id="v-ranking" hidden>
+ <div class="seg2" id="rMode"><button data-m="atletas" aria-pressed="true">Atletas</button><button data-m="turmas" aria-pressed="false">Frequência por turma</button></div>
+ <div class="bar" style="margin-bottom:8px"><div class="eqs" id="eqR"><button data-e="all" aria-pressed="true">Todos</button><button data-e="TMM" aria-pressed="false">TMM</button><button data-e="TMF" aria-pressed="false">TMF</button></div></div>
  <div class="chips" id="rChips">
   <button class="chip" data-r="week" aria-pressed="true">Semanal</button>
   <button class="chip" data-r="month" aria-pressed="false">Mensal</button>
@@ -187,9 +214,31 @@ input[type=number],input[type=date],input[type=text],input[type=email],input[typ
  <div class="box">
   <div class="meRow"><span class="av" id="pAv"></span><div><b id="pName"></b><div class="mut" style="font-size:13px" id="pMail"></div></div></div>
   <label class="fl">Nome que aparece para a equipe<input type="text" id="pNick" maxlength="30" autocomplete="nickname"></label>
-  <div class="btns" style="margin-top:10px"><button class="btn" id="pSave">Salvar nome</button><button class="btn alt" id="pOut">Sair da conta</button></div>
+  <label class="fl" style="margin-top:10px">Turma<select id="pTurma"></select></label>
+  <label class="fl" style="margin-top:10px">Equipe<select id="pEquipe"><option value="">Escolha sua equipe</option><option value="TMM">TMM · masculina</option><option value="TMF">TMF · feminina</option></select></label>
+  <div class="btns" style="margin-top:10px"><button class="btn" id="pSave">Salvar perfil</button><button class="btn alt" id="pOut">Sair da conta</button></div>
   <p class="small mut" id="pMsg"></p>
  </div>
+ <div class="box">
+  <div class="bar" style="margin-bottom:6px"><h3 style="margin:0">Meu calendário</h3><div class="nav2"><button id="kPrev" aria-label="Mês anterior">‹</button><b id="kLbl"></b><button id="kNext" aria-label="Próximo mês">›</button></div></div>
+  <div class="cal" id="cal"></div>
+  <div class="legend" style="margin-top:8px"><span><i class="dm"></i>musculação</span><span><i class="dt"></i>tênis de mesa</span><span><i class="dm dt2"></i>os dois</span></div>
+  <p class="small mut" id="kSum"></p>
+ </div>
+ <style>
+ .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+ .cal .h{font-size:11px;font-weight:700;color:var(--mut);padding-bottom:2px}
+ .cal .d{aspect-ratio:1;border-radius:9px;display:grid;place-items:center;font-size:13px;font-weight:600;background:var(--card);border:1px solid var(--line);position:relative}
+ .cal .d.o{visibility:hidden}
+ .cal .d.m{background:var(--blue);color:#fff;border-color:var(--blue)}
+ .cal .d.t{background:var(--ball);color:#1b0d03;border-color:var(--ball)}
+ .cal .d.mt{background:linear-gradient(135deg,var(--blue) 50%,var(--ball) 50%);color:#fff;border-color:transparent}
+ .cal .d.hj{outline:2px solid var(--ink);outline-offset:1px}
+ .cal .wk{grid-column:1/-1;height:0}
+ .dm,.dt{display:inline-block;width:13px;height:13px;border-radius:4px;background:var(--blue)}
+ .dt{background:var(--ball)}
+ .dt2{background:linear-gradient(135deg,var(--blue) 50%,var(--ball) 50%)}
+ </style>
  <div class="box"><h3>Regras</h3><ul id="rulesList"></ul></div>
  <div class="box" id="adminBox" hidden>
   <h3>Administração</h3>
@@ -197,9 +246,10 @@ input[type=number],input[type=date],input[type=text],input[type=email],input[typ
    <div class="cfg">
     <label>Pontos por musculação<input type="number" id="cPM" min="0" max="50" step="1" inputmode="numeric"></label>
     <label>Meta semanal<input type="number" id="cCap" min="1" max="7" step="1" inputmode="numeric"></label>
-    <label>Pontos por TM extra<input type="number" id="cPT" min="0" max="50" step="1" inputmode="numeric"></label>
+    <label>Pontos por treino extra (TM)<input type="number" id="cPT" min="0" max="50" step="1" inputmode="numeric"></label>
     <label>Bônus da meta<input type="number" id="cBon" min="0" max="50" step="1" inputmode="numeric"></label>
     <label style="grid-column:1/-1">Início da temporada<input type="date" id="cSeason"></label>
+    <label style="grid-column:1/-1">Turmas (separe por vírgula)<input type="text" id="cTurmas" autocomplete="off"></label>
    </div>
    <button class="btn" type="submit">Salvar regras</button>
   </form>
@@ -265,6 +315,8 @@ input[type=number],input[type=date],input[type=text],input[type=email],input[typ
    <label class="fl">E-mail<input type="email" id="aEmail" autocomplete="email" required></label>
    <label class="fl">Senha<input type="password" id="aPass" autocomplete="current-password" minlength="6" required></label>
    <label class="fl up" hidden>Nome ou apelido<input type="text" id="aNick" maxlength="30" autocomplete="nickname"></label>
+   <label class="fl up" hidden>Turma<select id="aTurma"></select></label>
+   <label class="fl up" hidden>Equipe<select id="aEquipe"><option value="">Escolha sua equipe</option><option value="TMM">TMM · masculina</option><option value="TMF">TMF · feminina</option></select></label>
    <label class="fl up" hidden>Código da equipe<input type="text" id="aCode" autocomplete="off" autocapitalize="characters"></label>
    <p class="hint up" hidden>Peça o código da equipe ao organizador. Ele serve para só atletas do time entrarem.</p>
    <p class="err" id="aErr" role="alert"></p>
@@ -297,9 +349,23 @@ input[type=number],input[type=date],input[type=text],input[type=email],input[typ
   <h2>Entrar na equipe</h2>
   <p class="mut" style="margin:0">Digite seu nome e o código da equipe que o organizador passou.</p>
   <input type="text" id="jNick" maxlength="30" placeholder="Seu nome ou apelido" autocomplete="nickname">
+  <select id="jTurma" aria-label="Turma"></select>
+  <select id="jEquipe" aria-label="Equipe"><option value="">Escolha sua equipe</option><option value="TMM">TMM · masculina</option><option value="TMF">TMF · feminina</option></select>
   <input type="text" id="jCode" placeholder="Código da equipe" autocomplete="off">
   <p class="err" id="jErr" role="alert"></p>
   <div class="acts2"><button type="button" class="btn alt" id="jOut">Sair</button><button type="submit" class="btn">Entrar</button></div>
+ </form>
+</div>
+
+<div class="sheet" id="tAsk" hidden>
+ <div class="sheet-bg"></div>
+ <form class="card" id="tForm">
+  <h2>Complete seu perfil</h2>
+  <p class="mut" style="margin:0">Agora o app mostra a frequência por turma e separa as equipes. Dá para mudar depois no Perfil.</p>
+  <select id="tTurma" aria-label="Turma"></select>
+  <select id="tEquipe" aria-label="Equipe"><option value="">Escolha sua equipe</option><option value="TMM">TMM · masculina</option><option value="TMF">TMF · feminina</option></select>
+  <p class="err" id="tErr" role="alert"></p>
+  <div class="acts2"><button type="submit" class="btn">Salvar</button></div>
  </form>
 </div>
 
@@ -332,7 +398,7 @@ const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','de
 const MESL=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const DIA=['dom','seg','ter','qua','qui','sex','sáb'];
 const weekLabel=m=>{const e=addDays(m,6);return m.getMonth()===e.getMonth()?`${m.getDate()} a ${e.getDate()} ${MES[e.getMonth()]}`:`${m.getDate()} ${MES[m.getMonth()]} a ${e.getDate()} ${MES[e.getMonth()]}`};
-const S={me:null,email:'',isMember:false,isAdmin:false,posts:[],members:{},kudos:{},cfg:{pM:1,cap:3,pT:1,bonus:0,seasonStart:''},week:mondayOf(new Date()),view:'semana',filter:'all',rank:'week',rOff:0,shown:15,ready:false};
+const S={me:null,email:'',isMember:false,isAdmin:false,posts:[],members:{},kudos:{},cfg:{pM:1,cap:3,pT:1,bonus:0,seasonStart:'',turmas:[]},rmode:'atletas',eq:'all',cal:0,week:mondayOf(new Date()),view:'semana',filter:'all',rank:'week',rOff:0,shown:15,ready:false};
 const urls=new Map();
 const today=()=>ymd(new Date());
 const curMon=()=>ymd(mondayOf(new Date()));
@@ -350,7 +416,7 @@ function note(t,warn){const n=$('#note');n.hidden=!t;n.textContent=t||'';n.class
 /* ---------- pontuação ---------- */
 function stats(list){const st={},seen=new Set();for(const p of list){const key=p.uid+'|'+p.date+'|'+p.type;if(seen.has(key))continue;seen.add(key);const u=st[p.uid]||(st[p.uid]={});const w=u[p.wk]||(u[p.wk]={m:0,t:0});if(p.type==='musc')w.m++;else w.t++}return st}
 const ptsW=w=>w?Math.min(w.m,S.cfg.cap)*S.cfg.pM+w.t*S.cfg.pT+(w.m>=S.cfg.cap?S.cfg.bonus:0):0;
-function uids(){const s=new Set(Object.keys(S.members));for(const p of S.posts)s.add(p.uid);return[...s]}
+function uids(eq){const s=new Set(Object.keys(S.members));for(const p of S.posts)if(S.members[p.uid])s.add(p.uid);const l=[...s];return eq&&eq!=='all'?l.filter(u=>S.members[u]&&S.members[u].equipe===eq):l}
 function period(kind,off){
  const now=new Date();
  if(kind==='week'){const a=addDays(mondayOf(now),7*off);return{from:ymd(a),to:ymd(addDays(a,6)),label:off===0?'Esta semana':weekLabel(a)}}
@@ -358,10 +424,35 @@ function period(kind,off){
  if(kind==='year'){const y=now.getFullYear()+off;return{from:`${y}-01-01`,to:`${y}-12-31`,label:String(y)}}
  return{from:S.cfg.seasonStart||'0000-01-01',to:'9999-12-31',label:S.cfg.seasonStart?`Desde ${dayLbl(S.cfg.seasonStart).toLowerCase()}`:'Todos os treinos'};
 }
-function rankRows(from,to){
- const st=stats(S.posts.filter(p=>p.date>=from&&p.date<=to));
- return uids().map(u=>{let p=0,m=0,t=0,metas=0;for(const w of Object.values(st[u]||{})){p+=ptsW(w);m+=Math.min(w.m,7);t+=w.t;if(w.m>=S.cfg.cap)metas++}return{u,p,m,t,metas}})
+const thu=wk=>ymd(addDays(parseYmd(wk),3));
+const tLbl=t=>t?(/^\d+$/.test(t)?'T'+t:t):'Sem turma';
+function inPeriod(p,pr){return S.rank==='season'?p.date>=pr.from:(p.thu>=pr.from&&p.thu<=pr.to)}
+function rankRows(pr){
+ const st=stats(S.posts.filter(p=>inPeriod(p,pr)));
+ return uids(S.eq).map(u=>{let p=0,m=0,t=0,metas=0;for(const w of Object.values(st[u]||{})){p+=ptsW(w);m+=Math.min(w.m,7);t+=w.t;if(w.m>=S.cfg.cap)metas++}return{u,p,m,t,metas}})
   .sort((a,b)=>b.p-a.p||b.t-a.t||name(a.u).localeCompare(name(b.u)));
+}
+/* frequência: cada semana conta no mês/ano em que cai a quinta-feira dela */
+function turmaRows(pr,season=S.rank==='season',eq=S.eq){
+ const cap=S.cfg.cap,st=stats(S.posts),cm=curMon();
+ let first=season?ymd(mondayOf(parseYmd(S.cfg.seasonStart||'2000-01-01'))):ymd(mondayOf(parseYmd(pr.from)));
+ const earliest=[...Object.values(S.members).map(m=>m.joined),...S.posts.map(p=>p.wk)].filter(Boolean).sort()[0];
+ if(!earliest)return{weeks:0,list:[],all:null};
+ if(first<earliest)first=earliest;
+ const weeks=[];for(let m=parseYmd(first);ymd(m)<=cm&&ymd(m)<=pr.to;m=addDays(m,7)){const w=ymd(m);if(season||(thu(w)>=pr.from&&thu(w)<=pr.to))weeks.push(w)}
+ const T={},mk=k=>T[k]||(T[k]={turma:k,ath:new Set(),done:0,den:0,metas:0,slots:0,extras:0});
+ const all=mk('__all');
+ for(const [u,mem] of Object.entries(S.members)){
+  if(eq&&eq!=='all'&&mem.equipe!==eq)continue;
+  for(const w of weeks){if(mem.joined&&mem.joined>w)continue;
+   const x=(st[u]&&st[u][w])||{m:0,t:0};
+   for(const g of[mk(mem.turma||''),all]){g.ath.add(u);g.done+=Math.min(x.m,cap);g.den+=cap;g.slots++;if(x.m>=cap)g.metas++;g.extras+=x.t}
+  }
+ }
+ delete T.__all;
+ const pct=g=>g.den?Math.round(100*g.done/g.den):0;
+ const list=Object.values(T).map(g=>({...g,pct:pct(g)})).sort((a,b)=>(a.turma==='')-(b.turma==='')||b.pct-a.pct||b.extras-a.extras);
+ return{weeks:weeks.length,list,all:{...all,pct:pct(all)}};
 }
 
 /* ---------- telas ---------- */
@@ -375,7 +466,8 @@ function renderBoard(){
  const wk=ymd(S.week),isCur=wk===curMon(),st=stats(S.posts),cap=S.cfg.cap;
  $('#wLbl').textContent=isCur?'Esta semana':weekLabel(S.week);
  $('#wNext').disabled=isCur;
- const rows=uids().map(u=>{const w=(st[u]&&st[u][wk])||{m:0,t:0};return{u,w,p:ptsW(w)}})
+ renderChamp();
+ const rows=uids(S.eq).map(u=>{const w=(st[u]&&st[u][wk])||{m:0,t:0};return{u,w,p:ptsW(w)}})
   .sort((a,b)=>(b.w.m>=cap)-(a.w.m>=cap)||b.p-a.p||b.w.m-a.w.m||name(a.u).localeCompare(name(b.u)));
  if(!rows.length){$('#board').innerHTML=`<div class="empty">${S.ready?'Ninguém entrou no desafio ainda. Toque no <b>+</b> para registrar o primeiro treino.':'Carregando…'}</div>`;return}
  $('#board').innerHTML=rows.map(({u,w,p})=>{
@@ -386,10 +478,10 @@ function renderBoard(){
  }).join('');
 }
 function rulesText(){const c=S.cfg;return[
- `Meta: ${c.cap} ${plural(c.cap,'musculação','musculações')} por semana. A semana vai de segunda a domingo.`,
+ `Meta base: ${c.cap} ${plural(c.cap,'musculação','musculações')} por semana. A semana vai de segunda a domingo.`,
  'Vale no máximo 1 musculação e 1 treino de tênis de mesa por dia (os dois no mesmo dia valem).',
  `Cada musculação vale ${c.pM} ${plural(c.pM,'ponto','pontos')} até a meta; as que passarem da meta ficam registradas, mas não pontuam.`,
- `Cada treino extra de tênis de mesa vale +${c.pT} ${plural(c.pT,'ponto','pontos')}.`,
+ `Treinos de tênis de mesa são extras: cada um vale +${c.pT} ${plural(c.pT,'ponto','pontos')}, somados aos pontos da meta.`,
  c.bonus?`Bater a meta da semana dá +${c.bonus} de bônus.`:'',
  'Treinos podem ser registrados até 2 dias depois. Fotos com mais de 14 dias são arquivadas; os pontos ficam.'
 ].filter(Boolean)}
@@ -426,22 +518,64 @@ function renderRank(){
  const pr=period(S.rank,S.rOff);
  $('#rLbl').textContent=pr.label;$('#rNext').disabled=S.rOff>=0;
  $('.pnav').hidden=S.rank==='season';
- const rows=rankRows(pr.from,pr.to),week=S.rank==='week';
+ if(S.rmode==='turmas'){renderTurmas(pr);return}
+ const rows=rankRows(pr),week=S.rank==='week';
  if(!rows.some(r=>r.p>0)){$('#rank').innerHTML=`<div class="empty mut">${S.ready?'Ainda sem pontos nesse período.':'Carregando…'}</div>`;return}
- const sub=r=>`${r.m} musc · ${r.t} TM${week?(r.metas?' · meta batida':''):` · ${r.metas} ${plural(r.metas,'meta','metas')}`}`;
+ const sub=r=>`${r.m} musc · ${r.t} ${plural(r.t,'treino extra','treinos extras')}${week&&r.metas?' · meta batida':''}`;
  const top=[rows[1],rows[0],rows[2]];
  $('#rank').innerHTML=`<div class="pod">${top.map((r,i)=>r?`<div class="p${[2,1,3][i]}">${av(r.u)}<b>${esc(name(r.u))}</b><span class="pts">${r.p} pts</span><div class="blk">${[2,1,3][i]}º</div></div>`:'<div></div>').join('')}</div>`+
   `<ol class="rl">${rows.map((r,i)=>`<li><span class="pos">${i+1}</span>${av(r.u)}<span class="nm">${esc(name(r.u))}<span class="sub">${sub(r)}</span></span><span class="big">${r.p}<small class="pts"> pts</small></span></li>`).join('')}</ol>`;
+}
+function champion(){
+ const pr=period('month',-1),R=turmaRows(pr,false,'all');
+ const g=R.list.find(x=>x.turma);
+ if(!g||!g.slots||!g.done)return null;
+ return{turma:g.turma,pct:g.pct,extras:g.extras,mes:MESL[parseYmd(pr.from).getMonth()]};
+}
+function renderChamp(){const c=champion(),el=$('#champ');if(!c){el.hidden=true;return}
+ el.hidden=false;el.innerHTML=`<span class="cup"></span><span>Turma campeã de ${esc(c.mes.toLowerCase())}: <b>${esc(tLbl(c.turma))}</b> · ${c.pct}%</span>`}
+function renderCal(){
+ const now=new Date(),a=new Date(now.getFullYear(),now.getMonth()+S.cal,1),n=new Date(a.getFullYear(),a.getMonth()+1,0).getDate();
+ $('#kLbl').textContent=`${MESL[a.getMonth()]} ${a.getFullYear()}`;$('#kNext').disabled=S.cal>=0;
+ const mine={};for(const p of S.posts)if(p.uid===S.me){const k=mine[p.date]||(mine[p.date]={m:0,t:0});k[p.type==='musc'?'m':'t']=1}
+ const lead=(a.getDay()+6)%7,td=today();let html=['seg','ter','qua','qui','sex','sáb','dom'].map(d=>`<div class="h">${d}</div>`).join('');
+ for(let i=0;i<lead;i++)html+='<div class="d o"></div>';
+ let dm=0,dt=0;
+ for(let d=1;d<=n;d++){const k=ymd(new Date(a.getFullYear(),a.getMonth(),d)),x=mine[k];let c='';
+  if(x){if(x.m)dm++;if(x.t)dt++;c=x.m&&x.t?'mt':x.m?'m':'t'}
+  html+=`<div class="d ${c}${k===td?' hj':''}" title="${k}">${d}</div>`}
+ $('#cal').innerHTML=html;
+ const st=stats(S.posts.filter(p=>p.uid===S.me)),ws=Object.entries(st[S.me]||{}).filter(([w])=>thu(w).slice(0,7)===ymd(a).slice(0,7));
+ const metas=ws.filter(([,w])=>w.m>=S.cfg.cap).length;
+ $('#kSum').textContent=`${dm} ${plural(dm,'musculação','musculações')} · ${dt} ${plural(dt,'treino extra','treinos extras')} · meta batida em ${metas} ${plural(metas,'semana','semanas')} deste mês`;
+}
+function renderTurmas(pr){
+ const R=turmaRows(pr),week=S.rank==='week',cap=S.cfg.cap;
+ if(!R.all||!R.weeks||!R.all.slots){$('#rank').innerHTML=`<div class="empty mut">${S.ready?'Ainda sem semanas para medir nesse período.':'Carregando…'}</div>`;return}
+ const line=g=>week
+  ?`${g.ath.size} ${plural(g.ath.size,'atleta','atletas')} · ${g.metas} ${plural(g.metas,'bateu','bateram')} a meta · ${g.extras} ${plural(g.extras,'treino extra','treinos extras')}`
+  :`${g.ath.size} ${plural(g.ath.size,'atleta','atletas')} · ${g.metas} de ${g.slots} metas semanais · ${g.extras} ${plural(g.extras,'treino extra','treinos extras')}`;
+ const bar=p=>`<div class="mb"><i style="width:${Math.min(100,p)}%"></i></div>`;
+ const ch=champion();
+ $('#rank').innerHTML=(ch?`<div class="champ" style="cursor:default"><span class="cup"></span><span>Turma campeã de ${esc(ch.mes.toLowerCase())}: <b>${esc(tLbl(ch.turma))}</b> · ${ch.pct}%</span></div>`:'')+`<div class="tall"><div class="tch"><b>Equipe toda</b><span class="pct">${R.all.pct}%</span></div>${bar(R.all.pct)}<div class="tcs">${esc(line(R.all))}</div></div>`+
+  `<div class="tl">${R.list.map((g,i)=>`<div class="tc${i===0&&g.turma?' top1':''}"><div class="tch"><b>${esc(tLbl(g.turma))}</b><span class="pct">${g.pct}%</span></div>${bar(g.pct)}<div class="tcs">${esc(line(g))}</div></div>`).join('')}</div>`+
+  `<p class="fine">100% = todos os atletas da turma fizeram pelo menos ${cap} musculações em cada semana do período. Musculações além da meta não aumentam a porcentagem; os treinos extras de tênis de mesa aparecem à parte. ${week?'':'Cada semana conta no mês e no ano em que cai a quinta-feira dela. '}A semana atual entra mesmo em andamento.${R.list.some(g=>!g.turma)?' Atletas sem turma aparecem em "Sem turma": dá para escolher no Perfil.':''}</p>`;
 }
 function renderPerfil(){
  if(!S.me)return;
  $('#pAv').outerHTML=av(S.me).replace('class="av"','class="av" id="pAv"');
  $('#pName').textContent=name(S.me);$('#pMail').textContent=S.email;
  if(document.activeElement!==$('#pNick'))$('#pNick').value=S.isMember?name(S.me):'';
+ if(document.activeElement!==$('#pTurma'))fillTurmas($('#pTurma'),(S.members[S.me]&&S.members[S.me].turma)||'');
+ if(document.activeElement!==$('#pEquipe'))$('#pEquipe').value=(S.members[S.me]&&S.members[S.me].equipe)||'';
+ renderCal();
  $('#rulesList').innerHTML=rulesText().map(t=>`<li>${esc(t)}</li>`).join('');
  $('#adminBox').hidden=!S.isAdmin;
- if(S.isAdmin&&!$('#cfgForm').contains(document.activeElement)){$('#cPM').value=S.cfg.pM;$('#cCap').value=S.cfg.cap;$('#cPT').value=S.cfg.pT;$('#cBon').value=S.cfg.bonus;$('#cSeason').value=S.cfg.seasonStart}
+ if(S.isAdmin&&!$('#cfgForm').contains(document.activeElement)){$('#cPM').value=S.cfg.pM;$('#cCap').value=S.cfg.cap;$('#cPT').value=S.cfg.pT;$('#cBon').value=S.cfg.bonus;$('#cSeason').value=S.cfg.seasonStart;$('#cTurmas').value=S.cfg.turmas.join(', ')}
 }
+function fillTurmas(sel,val){const l=S.cfg.turmas.length?S.cfg.turmas:FALLBACK;
+ sel.innerHTML='<option value="">Escolha sua turma</option>'+l.map(t=>`<option value="${esc(t)}">${esc(tLbl(t))}</option>`).join('');sel.value=l.includes(val)?val:''}
+const FALLBACK=['87','88','89','90','91','92','93','94','95','Outro'];
 function render(){renderHeader();$('#ruleTxt').textContent=`meta: ${S.cfg.cap} por semana`;
  if(S.view==='semana')renderBoard();else if(S.view==='feed')renderFeed();else if(S.view==='ranking')renderRank();else renderPerfil()}
 
@@ -453,6 +587,10 @@ addEventListener('hashchange',()=>go(location.hash.slice(1)));
 $('#wPrev').onclick=()=>{S.week=addDays(S.week,-7);renderBoard()};
 $('#wNext').onclick=()=>{S.week=addDays(S.week,7);renderBoard()};
 $('#fChips').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;S.filter=b.dataset.f;S.shown=15;document.querySelectorAll('#fChips .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));renderFeed()};
+function setEq(v){S.eq=v;for(const id of['#eqB','#eqR'])document.querySelectorAll(id+' button').forEach(c=>c.setAttribute('aria-pressed',c.dataset.e===v));render()}
+for(const id of['#eqB','#eqR'])$(id).onclick=e=>{const b=e.target.closest('[data-e]');if(b)setEq(b.dataset.e)};
+$('#kPrev').onclick=()=>{S.cal--;renderCal()};$('#kNext').onclick=()=>{if(S.cal<0)S.cal++;renderCal()};
+$('#rMode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;S.rmode=b.dataset.m;document.querySelectorAll('#rMode button').forEach(c=>c.setAttribute('aria-pressed',c===b));renderRank()};
 $('#rChips').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;S.rank=b.dataset.r;S.rOff=0;document.querySelectorAll('#rChips .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));renderRank()};
 $('#rPrev').onclick=()=>{S.rOff--;renderRank()};
 $('#rNext').onclick=()=>{if(S.rOff<0)S.rOff++;renderRank()};
@@ -461,7 +599,7 @@ const open=id=>{$('#'+id).hidden=false};
 const close=id=>{$('#'+id).hidden=true};
 document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target.closest('[data-close]'))s.hidden=true}));
 
-const MSG={codigo_invalido:'Código da equipe incorreto.',data_invalida:'A data do treino precisa ser de hoje, ontem ou anteontem.',foto_invalida:'Não foi possível vincular a foto. Tente de novo.',apelido_vazio:'Escreva seu nome ou apelido.',sem_permissao:'Só administradores podem fazer isso.'};
+const MSG={codigo_invalido:'Código da equipe incorreto.',data_invalida:'A data do treino precisa ser de hoje, ontem ou anteontem.',foto_invalida:'Não foi possível vincular a foto. Tente de novo.',apelido_vazio:'Escreva seu nome ou apelido.',turma_invalida:'Essa turma não está na lista.',sem_permissao:'Só administradores podem fazer isso.'};
 function errMsg(e){const m=(e&&(e.message||e.error_description))||'';for(const k in MSG)if(m.includes(k))return MSG[k];
  if(e&&e.code==='23505')return'Você já registrou esse tipo de treino nesse dia. Vale 1 musculação e 1 treino de tênis de mesa por dia.';
  if(/Invalid login credentials/i.test(m))return'E-mail ou senha incorretos.';
@@ -479,15 +617,15 @@ $('#aTabs').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b
  $('#aForgot').hidden=mode==='up';$('#aSend').textContent=mode==='up'?'Criar conta e entrar':'Entrar';
  $('#aPass').autocomplete=mode==='up'?'new-password':'current-password';$('#aErr').textContent=''};
 $('#aForm').addEventListener('submit',async e=>{e.preventDefault();
- const email=$('#aEmail').value.trim(),pass=$('#aPass').value,nick=$('#aNick').value.trim(),code=$('#aCode').value.trim(),err=$('#aErr');
+ const email=$('#aEmail').value.trim(),pass=$('#aPass').value,nick=$('#aNick').value.trim(),code=$('#aCode').value.trim(),turma=$('#aTurma').value,equipe=$('#aEquipe').value,err=$('#aErr');
  err.textContent='';
- if(mode==='up'&&(!nick||!code)){err.textContent='Preencha nome e código da equipe.';return}
+ if(mode==='up'&&(!nick||!code||!turma||!equipe)){err.textContent='Preencha nome, turma, equipe e código.';return}
  $('#aSend').disabled=true;
  try{
   if(mode==='up'){
    const {data,error}=await sb.auth.signUp({email,password:pass});if(error)throw error;
    if(!data.session){err.textContent='Conta criada, mas falta confirmar o e-mail. Avise o organizador.';return}
-   const r=await sb.rpc('join_team',{p_code:code,p_nick:nick});if(r.error)err.textContent=errMsg(r.error);
+   const r=await sb.rpc('join_team',{p_code:code,p_nick:nick,p_turma:turma,p_equipe:equipe});if(r.error)err.textContent=errMsg(r.error);
   }else{const {error}=await sb.auth.signInWithPassword({email,password:pass});if(error)throw error}
   await boot();
  }catch(x){err.textContent=errMsg(x)}finally{$('#aSend').disabled=false}
@@ -497,12 +635,16 @@ $('#aForm').addEventListener('submit',async e=>{e.preventDefault();
 $('#jOut').onclick=$('#pOut').onclick=async()=>{await sb.auth.signOut();location.hash='';location.reload()};
 $('#jForm').addEventListener('submit',async e=>{e.preventDefault();
  const nick=$('#jNick').value.trim().slice(0,30);if(!nick){$('#jErr').textContent='Escreva seu nome ou apelido.';return}
- const r=await sb.rpc('join_team',{p_code:$('#jCode').value.trim(),p_nick:nick});
+ const turma=$('#jTurma').value,equipe=$('#jEquipe').value;if(!turma||!equipe){$('#jErr').textContent='Escolha sua turma e sua equipe.';return}
+ const r=await sb.rpc('join_team',{p_code:$('#jCode').value.trim(),p_nick:nick,p_turma:turma,p_equipe:equipe});
  if(r.error){$('#jErr').textContent=errMsg(r.error);return}
  close('join');await boot();
 });
-$('#pSave').onclick=async()=>{const nick=$('#pNick').value.trim().slice(0,30);if(!nick)return;
- const r=await sb.from('members').update({nick}).eq('id',S.me);$('#pMsg').textContent=r.error?errMsg(r.error):'Nome salvo.';if(!r.error)await loadData()};
+$('#pSave').onclick=async()=>{const nick=$('#pNick').value.trim().slice(0,30);if(!nick){$('#pMsg').textContent='Escreva seu nome.';return}
+ const row={nick};const t=$('#pTurma').value;if(t)row.turma=t;const q=$('#pEquipe').value;if(q)row.equipe=q;
+ const r=await sb.from('members').update(row).eq('id',S.me);$('#pMsg').textContent=r.error?errMsg(r.error):'Perfil salvo.';if(!r.error){document.activeElement.blur();await loadData()}};
+$('#tForm').addEventListener('submit',async e=>{e.preventDefault();const t=$('#tTurma').value,q=$('#tEquipe').value;if(!t||!q){$('#tErr').textContent='Escolha sua turma e sua equipe.';return}
+ const r=await sb.from('members').update({turma:t,equipe:q}).eq('id',S.me);if(r.error){$('#tErr').textContent=errMsg(r.error);return}close('tAsk');await loadData()});
 
 /* ---------- publicar ---------- */
 let C={img:null,type:null,date:today(),busy:false};
@@ -587,13 +729,17 @@ $('#lb').onclick=()=>{$('#lb').hidden=true};
 $('#cfgForm').addEventListener('submit',async e=>{e.preventDefault();
  const n=(v,d,lo,hi)=>{v=Number(v);return Number.isFinite(v)?Math.min(hi,Math.max(lo,Math.round(v))):d};
  const row={p_m:n($('#cPM').value,1,0,50),cap:n($('#cCap').value,3,1,7),p_t:n($('#cPT').value,1,0,50),bonus:n($('#cBon').value,0,0,50),season_start:$('#cSeason').value||null};
+ const tl=[...new Set($('#cTurmas').value.split(',').map(x=>x.trim().replace(/^T(?=\d)/i,'')).filter(Boolean))].slice(0,40);if(tl.length)row.turmas=tl;
  const r=await sb.from('config').update(row).eq('id',1);
  $('#aMsg').textContent=r.error?errMsg(r.error):'Regras salvas. A pontuação foi recalculada.';if(!r.error){document.activeElement.blur();await loadData()}
 });
 function extrato(){
- const pr=period('week',0),rows=rankRows(pr.from,pr.to);
- const lines=[`Extrato Treinos EPM · semana ${weekLabel(parseYmd(pr.from))}`,''];
- rows.forEach((r,i)=>lines.push(`${i+1}. ${name(r.u)}: ${r.p} pts (${r.m} musc, ${r.t} TM)${r.metas?' · meta batida':''}`));
+ const keep=S.eq,kr=S.rank;S.eq='all';S.rank='week';const pr=period('week',0),rows=rankRows(pr),T=turmaRows(pr);S.eq=keep;S.rank=kr;
+ const lines=[`Extrato Treinos EPM · semana ${weekLabel(parseYmd(pr.from))}`,'','Atletas:'];
+ const ch=champion();if(ch)lines.splice(1,0,`Turma campeã de ${ch.mes.toLowerCase()}: ${tLbl(ch.turma)} (${ch.pct}%)`);
+ rows.forEach((r,i)=>lines.push(`${i+1}. ${name(r.u)} (${tLbl(S.members[r.u]&&S.members[r.u].turma)}${S.members[r.u]&&S.members[r.u].equipe?', '+S.members[r.u].equipe:''}): ${r.p} pts, ${r.m} musc, ${r.t} treinos extras${r.metas?', meta batida':''}`));
+ lines.push('','Turmas:');if(T.all)lines.push(`Equipe toda: ${T.all.pct}%, ${T.all.extras} treinos extras`);
+ for(const g of T.list)lines.push(`${tLbl(g.turma)}: ${g.pct}%, ${g.metas} de ${g.slots} bateram a meta, ${g.extras} treinos extras`);
  return lines.join('\n');
 }
 $('#xBtn').onclick=async()=>{try{await navigator.clipboard.writeText(extrato());$('#aMsg').textContent='Extrato copiado. É só colar na conversa.'}catch(e){$('#aMsg').textContent='Não consegui copiar automaticamente neste aparelho.'}};
@@ -620,13 +766,13 @@ async function loadKudos(){
 async function loadData(){
  const [p,m,a,c]=await Promise.all([
   sb.from('posts').select('id,user_id,type,train_date,caption,photo_path,created_at').order('created_at',{ascending:false}).limit(10000),
-  sb.from('members').select('id,nick'),sb.from('admins').select('user_id'),sb.from('config').select('*').eq('id',1).maybeSingle()]);
+  sb.from('members').select('id,nick,turma,equipe,joined_at'),sb.from('admins').select('user_id'),sb.from('config').select('*').eq('id',1).maybeSingle()]);
  if(p.error||m.error){note('Não consegui carregar o mural. Confira a conexão e abra o app de novo.',true);return}
- S.posts=(p.data||[]).map(r=>({id:r.id,uid:r.user_id,type:r.type,date:r.train_date,caption:r.caption||'',path:r.photo_path||'',createdAt:Date.parse(r.created_at)||0,wk:ymd(mondayOf(parseYmd(r.train_date)))}));
- S.members={};for(const r of m.data||[])S.members[r.id]={nick:String(r.nick||'').slice(0,30)};
+ S.posts=(p.data||[]).map(r=>({id:r.id,uid:r.user_id,type:r.type,date:r.train_date,caption:r.caption||'',path:r.photo_path||'',createdAt:Date.parse(r.created_at)||0,wk:ymd(mondayOf(parseYmd(r.train_date)))})).map(p=>({...p,thu:thu(p.wk)}));
+ S.members={};for(const r of m.data||[])S.members[r.id]={nick:String(r.nick||'').slice(0,30),turma:r.turma?String(r.turma):'',equipe:r.equipe==='TMM'||r.equipe==='TMF'?r.equipe:'',joined:r.joined_at?ymd(mondayOf(new Date(r.joined_at))):''};
  S.isMember=!!S.members[S.me];
  S.isAdmin=(a.data||[]).some(r=>r.user_id===S.me);
- if(c.data)S.cfg={pM:c.data.p_m,cap:c.data.cap,pT:c.data.p_t,bonus:c.data.bonus,seasonStart:c.data.season_start||''};
+ if(c.data)S.cfg={pM:c.data.p_m,cap:c.data.cap,pT:c.data.p_t,bonus:c.data.bonus,seasonStart:c.data.season_start||'',turmas:Array.isArray(c.data.turmas)?c.data.turmas.map(String):[]};
  await loadKudos();S.ready=true;render();
 }
 let chan=null;
@@ -635,7 +781,8 @@ async function boot(){
  if(!session){$('#gate').hidden=false;return}
  $('#gate').hidden=true;S.me=session.user.id;S.email=session.user.email||'';
  await loadData();
- if(!S.isMember){note('Falta entrar na equipe com o código.',true);open('join')}else note('');
+ if(!S.isMember){note('Falta entrar na equipe com o código.',true);fillTurmas($('#jTurma'),'');open('join')}
+ else{note('');const mm=S.members[S.me];if(!mm.turma||!mm.equipe){fillTurmas($('#tTurma'),mm.turma);$('#tEquipe').value=mm.equipe||'';open('tAsk')}}
  if(S.isAdmin){let last='';try{last=localStorage.getItem('arch')||''}catch(e){}if(last!==today()){try{localStorage.setItem('arch',today())}catch(e){}archiveOld(false)}}
  if(!chan){let t=null;const re=()=>{clearTimeout(t);t=setTimeout(loadData,400)};
   chan=sb.channel('mural');for(const tb of['posts','members','kudos','config'])chan.on('postgres_changes',{event:'*',schema:'public',table:tb},re);chan.subscribe();
@@ -643,6 +790,8 @@ async function boot(){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadData()});}
 }
 go(location.hash.slice(1));
+fillTurmas($('#aTurma'),'');
+sb.rpc('turmas_list').then(r=>{if(Array.isArray(r.data)&&r.data.length&&!S.cfg.turmas.length){S.cfg.turmas=r.data.map(String);fillTurmas($('#aTurma'),$('#aTurma').value);fillTurmas($('#jTurma'),$('#jTurma').value)}});
 boot();
 setInterval(()=>{if(ymd(S.week)>curMon())S.week=mondayOf(new Date());renderHeader()},60000);
 }
