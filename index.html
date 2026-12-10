@@ -134,6 +134,16 @@ main{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touc
 .kudo[aria-pressed=true]{color:var(--ballk);border-color:currentColor}
 .del{background:none;border:0;color:var(--mut);font-size:13px;padding:0 0 8px 11px;text-decoration:underline;min-height:28px}
 .more{display:block;margin:16px auto 0}
+.tagd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 11px 0;font-size:13px}
+.tagl{font-weight:700;color:var(--ballk)}
+.tp{display:inline-flex;align-items:center;gap:5px;background:color-mix(in srgb,var(--ball) 12%,transparent);border-radius:99px;padding:2px 9px 2px 2px;font-weight:600}
+.tp .av{width:22px;height:22px;font-size:10px;border:0}
+.partners{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:12px;padding:10px}
+.partners b{font-size:14px}
+.plist{display:flex;flex-wrap:wrap;gap:6px;max-height:132px;overflow-y:auto}
+.pchip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:3px 10px 3px 3px;font-weight:600;font-size:14px;min-height:36px}
+.pchip .av{width:26px;height:26px;font-size:10px;border:0}
+.pchip[aria-pressed=true]{border-color:var(--ball);background:color-mix(in srgb,var(--ball) 14%,var(--card))}
 </style>
 <section class="view" id="v-feed" hidden>
  <div class="chips" id="fChips">
@@ -283,8 +293,10 @@ input[type=number],input[type=date],input[type=text],input[type=email],input[typ
 .sheet-bg{position:absolute;inset:0;background:rgba(5,10,20,.55)}
 .card{position:relative;background:var(--bg);width:min(640px,100%);max-height:94dvh;overflow:auto;overscroll-behavior:contain;border-radius:18px 18px 0 0;padding:18px max(16px,env(safe-area-inset-left)) calc(env(safe-area-inset-bottom) + 16px);display:flex;flex-direction:column;gap:12px}
 .card h2{font-size:28px;font-weight:800}
-.pick{border:2px dashed var(--line);border-radius:14px;height:30dvh;min-height:150px;display:grid;place-items:center;text-align:center;color:var(--mut);cursor:pointer;overflow:hidden;background:var(--soft);font-weight:600;padding:8px}
+.pick{border:2px dashed var(--line);border-radius:14px;height:26dvh;min-height:140px;display:grid;place-items:center;text-align:center;color:var(--mut);cursor:pointer;overflow:hidden;background:var(--soft);font-weight:600;padding:8px}
 .pick img{width:100%;height:100%;object-fit:contain;display:block}
+.camrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.camrow .btn{display:grid;place-items:center;text-align:center;cursor:pointer;font-size:15px;padding:10px 8px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .seg button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:700}
 .seg button .ic{width:26px;height:26px}
@@ -330,11 +342,19 @@ input[type=number],input[type=date],input[type=text],input[type=email],input[typ
  <div class="sheet-bg" data-close></div>
  <form class="card" id="cForm">
   <h2>Registrar treino</h2>
-  <label class="pick" for="cFile"><span id="pickTxt">Toque para escolher ou tirar uma foto</span><img id="pickImg" alt="Prévia da foto" hidden></label>
+  <label class="pick" for="cCam"><span id="pickTxt">Tire uma foto do treino ou escolha da galeria</span><img id="pickImg" alt="Prévia da foto" hidden></label>
+  <div class="camrow"><label class="btn or" for="cCam">Tirar foto agora</label><label class="btn alt" for="cFile">Escolher da galeria</label></div>
+  <input type="file" id="cCam" accept="image/*" capture="environment" hidden>
   <input type="file" id="cFile" accept="image/*" hidden>
   <div class="seg" id="cType">
    <button type="button" data-t="musc" aria-pressed="false"><svg class="ic" style="color:var(--blue)"><use href="#i-musc"/></svg>Musculação<small>conta para a meta</small></button>
    <button type="button" data-t="tm" aria-pressed="false"><svg class="ic" style="color:var(--ball)"><use href="#i-tm"/></svg>Tênis de mesa<small>treino extra</small></button>
+  </div>
+  <div class="partners" id="cPart" hidden>
+   <b>Treinou com alguém? Marque quem jogou com você</b>
+   <input type="text" id="pSearch" placeholder="Buscar pelo nome" autocomplete="off">
+   <div class="plist" id="pList"></div>
+   <span class="hint" id="pSel">O treino vai valer para você e para quem você marcar.</span>
   </div>
   <div class="chips" id="cDate"></div>
   <textarea id="cCap2" rows="2" maxlength="280" placeholder="Legenda: ex. treino de pernas + core, 1h" aria-label="Legenda"></textarea>
@@ -414,7 +434,9 @@ function dayLbl(s){if(s===today())return'Hoje';if(s===ymd(addDays(new Date(),-1)
 function note(t,warn){const n=$('#note');n.hidden=!t;n.textContent=t||'';n.classList.toggle('warn',!!warn)}
 
 /* ---------- pontuação ---------- */
-function stats(list){const st={},seen=new Set();for(const p of list){const key=p.uid+'|'+p.date+'|'+p.type;if(seen.has(key))continue;seen.add(key);const u=st[p.uid]||(st[p.uid]={});const w=u[p.wk]||(u[p.wk]={m:0,t:0});if(p.type==='musc')w.m++;else w.t++}return st}
+const who=p=>[p.uid,...(p.tagged||[])];
+const involves=(p,u)=>p.uid===u||(p.tagged||[]).includes(u);
+function stats(list){const st={},seen=new Set();for(const p of list)for(const uid of who(p)){const key=uid+'|'+p.date+'|'+p.type;if(seen.has(key))continue;seen.add(key);const u=st[uid]||(st[uid]={});const w=u[p.wk]||(u[p.wk]={m:0,t:0});if(p.type==='musc')w.m++;else w.t++}return st}
 const ptsW=w=>w?Math.min(w.m,S.cfg.cap)*S.cfg.pM+w.t*S.cfg.pT+(w.m>=S.cfg.cap?S.cfg.bonus:0):0;
 function uids(eq){const s=new Set(Object.keys(S.members));for(const p of S.posts)if(S.members[p.uid])s.add(p.uid);const l=[...s];return eq&&eq!=='all'?l.filter(u=>S.members[u]&&S.members[u].equipe===eq):l}
 function period(kind,off){
@@ -480,6 +502,7 @@ function renderBoard(){
 function rulesText(){const c=S.cfg;return[
  `Meta base: ${c.cap} ${plural(c.cap,'musculação','musculações')} por semana. A semana vai de segunda a domingo.`,
  'Vale no máximo 1 musculação e 1 treino de tênis de mesa por dia (os dois no mesmo dia valem).',
+ 'Treinou tênis de mesa com alguém? Quem posta pode marcar os parceiros, sem limite: o treino conta para todos os marcados, que não precisam postar.',
  `Cada musculação vale ${c.pM} ${plural(c.pM,'ponto','pontos')} até a meta; as que passarem da meta ficam registradas, mas não pontuam.`,
  `Treinos de tênis de mesa são extras: cada um vale +${c.pT} ${plural(c.pT,'ponto','pontos')}, somados aos pontos da meta.`,
  c.bonus?`Bater a meta da semana dá +${c.bonus} de bônus.`:'',
@@ -488,17 +511,18 @@ function rulesText(){const c=S.cfg;return[
 function renderFeed(){
  let list=S.posts.slice().sort((a,b)=>b.createdAt-a.createdAt);
  if(S.filter==='musc'||S.filter==='tm')list=list.filter(p=>p.type===S.filter);
- if(S.filter==='me')list=list.filter(p=>p.uid===S.me);
+ if(S.filter==='me')list=list.filter(p=>involves(p,S.me));
  const shown=list.slice(0,S.shown);
  $('#moreBtn').hidden=list.length<=S.shown;
  if(!shown.length){$('#feed').innerHTML=`<div class="empty mut">${S.ready?(S.posts.length?'Nenhum treino com esse filtro.':'Nenhum treino publicado ainda. O primeiro post abre o placar!'):'Carregando…'}</div>`;return}
  $('#feed').innerHTML=shown.map(p=>{
   const k=S.kudos[p.id]||new Set(),n=k.size,mine=k.has(S.me),canDel=p.uid===S.me||S.isAdmin;
   return`<article class="post">
-   <div class="who">${av(p.uid)}<div><b>${esc(name(p.uid))}</b><small>${esc(dayLbl(p.date))} · ${esc(rel(p.createdAt))}</small></div><span class="tag ${p.type}">${icon(p.type)}${p.type==='musc'?'Musculação':'Tênis de mesa'}</span></div>
+   <div class="who">${av(p.uid)}<div><b>${esc(name(p.uid))}</b><small>${esc(dayLbl(p.date))} · ${esc(rel(p.createdAt))}</small></div><span class="tag ${p.type}">${icon(p.type)}${p.type==='musc'?'Musculação':(p.tagged&&p.tagged.length?'TM em dupla/grupo':'Tênis de mesa')}</span></div>
    ${p.path?`<button class="ph" data-ph="${esc(p.id)}" aria-label="Ampliar foto">Carregando foto…</button>`:'<div class="ph arch">Foto arquivada (mais de 14 dias)</div>'}
+   ${p.tagged&&p.tagged.length?`<div class="tagd"><span class="tagl">Vale para ${1+p.tagged.length}:</span>${who(p).map(u=>`<span class="tp">${av(u)}${esc(name(u))}</span>`).join('')}</div>`:''}
    <div class="pb"><p class="cap">${esc(p.caption)}</p><button class="kudo" data-k="${esc(p.id)}" aria-pressed="${mine}" aria-label="Dar força">${icon('fire')}${n||''}</button></div>
-   ${canDel?`<button class="del" data-del="${esc(p.id)}">Excluir</button>`:''}
+   ${canDel?`<button class="del" data-del="${esc(p.id)}">Excluir</button>`:''}${(p.tagged||[]).includes(S.me)?`<button class="del" data-untag="${esc(p.id)}">Tirar minha marcação</button>`:''}
   </article>`}).join('');
  loadPhotos(shown.filter(p=>p.path));
 }
@@ -537,7 +561,7 @@ function renderChamp(){const c=champion(),el=$('#champ');if(!c){el.hidden=true;r
 function renderCal(){
  const now=new Date(),a=new Date(now.getFullYear(),now.getMonth()+S.cal,1),n=new Date(a.getFullYear(),a.getMonth()+1,0).getDate();
  $('#kLbl').textContent=`${MESL[a.getMonth()]} ${a.getFullYear()}`;$('#kNext').disabled=S.cal>=0;
- const mine={};for(const p of S.posts)if(p.uid===S.me){const k=mine[p.date]||(mine[p.date]={m:0,t:0});k[p.type==='musc'?'m':'t']=1}
+ const mine={};for(const p of S.posts)if(involves(p,S.me)){const k=mine[p.date]||(mine[p.date]={m:0,t:0});k[p.type==='musc'?'m':'t']=1}
  const lead=(a.getDay()+6)%7,td=today();let html=['seg','ter','qua','qui','sex','sáb','dom'].map(d=>`<div class="h">${d}</div>`).join('');
  for(let i=0;i<lead;i++)html+='<div class="d o"></div>';
  let dm=0,dt=0;
@@ -545,7 +569,7 @@ function renderCal(){
   if(x){if(x.m)dm++;if(x.t)dt++;c=x.m&&x.t?'mt':x.m?'m':'t'}
   html+=`<div class="d ${c}${k===td?' hj':''}" title="${k}">${d}</div>`}
  $('#cal').innerHTML=html;
- const st=stats(S.posts.filter(p=>p.uid===S.me)),ws=Object.entries(st[S.me]||{}).filter(([w])=>thu(w).slice(0,7)===ymd(a).slice(0,7));
+ const st=stats(S.posts.filter(p=>involves(p,S.me))),ws=Object.entries(st[S.me]||{}).filter(([w])=>thu(w).slice(0,7)===ymd(a).slice(0,7));
  const metas=ws.filter(([,w])=>w.m>=S.cfg.cap).length;
  $('#kSum').textContent=`${dm} ${plural(dm,'musculação','musculações')} · ${dt} ${plural(dt,'treino extra','treinos extras')} · meta batida em ${metas} ${plural(metas,'semana','semanas')} deste mês`;
 }
@@ -650,22 +674,34 @@ $('#tForm').addEventListener('submit',async e=>{e.preventDefault();const t=$('#t
 let C={img:null,type:null,date:today(),busy:false};
 $('#fab').onclick=()=>{if(!S.isMember){open('join');return}openCompose()};
 function openCompose(){
- C={img:null,type:null,date:today(),busy:false};
- $('#pickImg').hidden=true;$('#pickTxt').hidden=false;$('#pickTxt').textContent='Toque para escolher ou tirar uma foto';$('#cFile').value='';$('#cCap2').value='';
+ C={img:null,type:null,date:today(),busy:false,tags:new Set()};$('#pSearch').value='';
+ $('#pickImg').hidden=true;$('#pickTxt').hidden=false;$('#pickTxt').textContent='Tire uma foto do treino ou escolha da galeria';$('#cFile').value='';$('#cCam').value='';$('#cCap2').value='';
  $('#cDate').innerHTML=[0,1,2].map(i=>{const d=ymd(addDays(new Date(),-i));return`<button type="button" class="chip" data-d="${d}" aria-pressed="${i===0}">${['Hoje','Ontem','Anteontem'][i]}</button>`}).join('');
  document.querySelectorAll('#cType button').forEach(b=>b.setAttribute('aria-pressed','false'));
  hint();open('compose');
 }
 $('#cDate').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;C.date=b.dataset.d;document.querySelectorAll('#cDate .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));hint()};
-$('#cType').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;C.type=b.dataset.t;document.querySelectorAll('#cType button').forEach(c=>c.setAttribute('aria-pressed',c===b));hint()};
+function renderPartners(){
+ $('#cPart').hidden=C.type!=='tm';if(C.type!=='tm')return;
+ const q=$('#pSearch').value.trim().toLowerCase();
+ const ids=Object.keys(S.members).filter(u=>u!==S.me).sort((a,b)=>(C.tags.has(b)-C.tags.has(a))||name(a).localeCompare(name(b)));
+ const vis=ids.filter(u=>C.tags.has(u)||!q||name(u).toLowerCase().includes(q));
+ $('#pList').innerHTML=vis.length?vis.map(u=>`<button type="button" class="pchip" data-u="${esc(u)}" aria-pressed="${C.tags.has(u)}">${av(u)}${esc(name(u))}</button>`).join(''):'<span class="hint">Ninguém com esse nome.</span>';
+ const n=C.tags.size;$('#pSel').textContent=n?`Vai valer para você e mais ${n} ${plural(n,'pessoa','pessoas')}.`:'O treino vai valer para você e para quem você marcar.';
+}
+$('#pSearch').addEventListener('input',renderPartners);
+$('#pList').onclick=e=>{const b=e.target.closest('[data-u]');if(!b)return;const u=b.dataset.u;C.tags.has(u)?C.tags.delete(u):C.tags.add(u);renderPartners();hint()};
+$('#cType').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;C.type=b.dataset.t;renderPartners();document.querySelectorAll('#cType button').forEach(c=>c.setAttribute('aria-pressed',c===b));hint()};
 function hint(){
  const h=$('#cHint');h.classList.remove('hot');$('#cSend').disabled=false;
  if(!C.type){h.textContent='Escolha o tipo de treino.';return}
  const wk=ymd(mondayOf(parseYmd(C.date)));
  const m=new Set(S.posts.filter(p=>p.uid===S.me&&p.wk===wk&&p.type==='musc').map(p=>p.date)).size;
+ if(C.type==='tm'&&!hasDay(S.me,C.date,'tm')&&S.posts.some(p=>p.type==='tm'&&p.date===C.date&&(p.tagged||[]).includes(S.me))){h.classList.add('hot');h.textContent=`Você já foi marcado num treino de tênis de mesa em ${dayLbl(C.date).toLowerCase()}, e ele já conta para você. Pode postar, mas não soma de novo.`;return}
  if(hasDay(S.me,C.date,C.type)){$('#cSend').disabled=true;h.classList.add('hot');
   h.textContent=C.type==='musc'?`Você já registrou uma musculação em ${dayLbl(C.date).toLowerCase()}. Vale só uma por dia; um treino de tênis de mesa no mesmo dia ainda vale.`:`Você já registrou um treino de tênis de mesa em ${dayLbl(C.date).toLowerCase()}. Vale só um por dia; uma musculação no mesmo dia ainda vale.`;return}
- if(C.type==='tm'){h.textContent=`Treino extra de tênis de mesa: +${S.cfg.pT} ${plural(S.cfg.pT,'ponto','pontos')}.`;h.classList.add('hot');return}
+ if(C.type==='tm'){const already=[...C.tags].filter(u=>S.posts.some(p=>p.type==='tm'&&p.date===C.date&&involves(p,u)));
+  h.textContent=`Treino extra de tênis de mesa: +${S.cfg.pT} ${plural(S.cfg.pT,'ponto','pontos')}${C.tags.size?' para você e para cada pessoa marcada':''}.`+(already.length?` ${already.map(name).join(', ')} já ${plural(already.length,'tem','têm')} treino de tênis de mesa nesse dia; para ${plural(already.length,'essa pessoa','essas pessoas')} não soma de novo.`:'');h.classList.add('hot');return}
  if(m>=S.cfg.cap){h.textContent=`Você já bateu a meta dessa semana. Este treino fica registrado, mas não soma pontos.`;return}
  h.textContent=`Esta será sua ${m+1}ª musculação da semana, de ${S.cfg.cap} da meta.`;h.classList.add('hot');
 }
@@ -683,12 +719,13 @@ async function compress(file){
   if(!blob||blob.size>1000000)throw new Error('big');return blob;
  }finally{URL.revokeObjectURL(url)}
 }
-$('#cFile').addEventListener('change',async()=>{
- const f=$('#cFile').files[0];if(!f)return;
+const onPick=async e=>{
+ const f=e.target.files[0];if(!f)return;
  $('#pickTxt').textContent='Preparando a foto…';$('#pickTxt').hidden=false;$('#pickImg').hidden=true;
  try{C.img=await compress(f);$('#pickImg').src=URL.createObjectURL(C.img);$('#pickImg').hidden=false;$('#pickTxt').hidden=true}
  catch(e){C.img=null;$('#pickTxt').textContent='Não consegui abrir essa imagem. Tente outra foto.'}
-});
+};
+$('#cFile').addEventListener('change',onPick);$('#cCam').addEventListener('change',onPick);
 $('#cForm').addEventListener('submit',async e=>{e.preventDefault();
  if(C.busy)return;
  const cap=$('#cCap2').value.trim(),h=$('#cHint');
@@ -700,7 +737,7 @@ $('#cForm').addEventListener('submit',async e=>{e.preventDefault();
  const path=`${S.me}/${crypto.randomUUID()}.jpg`;
  try{
   const up=await sb.storage.from('photos').upload(path,C.img,{contentType:'image/jpeg',upsert:false});if(up.error)throw up.error;
-  const ins=await sb.from('posts').insert({type:C.type,train_date:C.date,caption:cap,photo_path:path});
+  const ins=await sb.from('posts').insert({type:C.type,train_date:C.date,caption:cap,photo_path:path,tagged:C.type==='tm'?[...C.tags]:[]});
   if(ins.error){await sb.storage.from('photos').remove([path]);throw ins.error}
   close('compose');await loadData();location.hash='feed';
  }catch(err){h.textContent=errMsg(err);h.classList.add('hot')}
@@ -713,6 +750,7 @@ $('#feed').addEventListener('click',async e=>{
  const k=e.target.closest('[data-k]'),d=e.target.closest('[data-del]'),ph=e.target.closest('[data-ph]');
  if(ph){const img=ph.querySelector('img');if(img){$('#lbImg').src=img.src;$('#lb').hidden=false}return}
  if(d){pendingDel=d.dataset.del;open('ask');return}
+ const ut=e.target.closest('[data-untag]');if(ut){const r=await sb.rpc('untag_me',{p_post:ut.dataset.untag});if(r.error)note(errMsg(r.error),true);else await loadData();return}
  if(k&&!k.dataset.busy){k.dataset.busy='1';const id=k.dataset.k,set=S.kudos[id]||new Set();
   const r=set.has(S.me)?await sb.from('kudos').delete().eq('post_id',id).eq('user_id',S.me):await sb.from('kudos').insert({post_id:id});
   delete k.dataset.busy;if(r.error)note(errMsg(r.error),true);else await loadKudos();
@@ -765,10 +803,10 @@ async function loadKudos(){
 }
 async function loadData(){
  const [p,m,a,c]=await Promise.all([
-  sb.from('posts').select('id,user_id,type,train_date,caption,photo_path,created_at').order('created_at',{ascending:false}).limit(10000),
+  sb.from('posts').select('id,user_id,type,train_date,caption,photo_path,created_at,tagged').order('created_at',{ascending:false}).limit(10000),
   sb.from('members').select('id,nick,turma,equipe,joined_at'),sb.from('admins').select('user_id'),sb.from('config').select('*').eq('id',1).maybeSingle()]);
  if(p.error||m.error){note('Não consegui carregar o mural. Confira a conexão e abra o app de novo.',true);return}
- S.posts=(p.data||[]).map(r=>({id:r.id,uid:r.user_id,type:r.type,date:r.train_date,caption:r.caption||'',path:r.photo_path||'',createdAt:Date.parse(r.created_at)||0,wk:ymd(mondayOf(parseYmd(r.train_date)))})).map(p=>({...p,thu:thu(p.wk)}));
+ S.posts=(p.data||[]).map(r=>({id:r.id,uid:r.user_id,type:r.type,date:r.train_date,caption:r.caption||'',tagged:Array.isArray(r.tagged)?r.tagged.filter(x=>typeof x==='string'&&x!==r.user_id):[],path:r.photo_path||'',createdAt:Date.parse(r.created_at)||0,wk:ymd(mondayOf(parseYmd(r.train_date)))})).map(p=>({...p,thu:thu(p.wk)}));
  S.members={};for(const r of m.data||[])S.members[r.id]={nick:String(r.nick||'').slice(0,30),turma:r.turma?String(r.turma):'',equipe:r.equipe==='TMM'||r.equipe==='TMF'?r.equipe:'',joined:r.joined_at?ymd(mondayOf(new Date(r.joined_at))):''};
  S.isMember=!!S.members[S.me];
  S.isAdmin=(a.data||[]).some(r=>r.user_id===S.me);
