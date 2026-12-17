@@ -343,6 +343,8 @@ input[type=number],input[type=date],input[type=text],input[type=email],input[typ
 .acts2 .btn{flex:1}
 .lb{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:16px;border:0;width:100%}
 .lb img{max-width:100%;max-height:90dvh;object-fit:contain}
+.lb.round img{width:min(80vw,420px);height:min(80vw,420px);border-radius:50%;object-fit:cover}
+.av img{cursor:zoom-in}
 .gate{position:fixed;inset:0;z-index:40;background:var(--blue);overflow:auto;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 20px)}
 .gcard{background:var(--bg);border-radius:18px;width:min(440px,100%);padding:20px 18px;display:flex;flex-direction:column;gap:11px}
 .gcard h2{font-size:32px;font-weight:800}
@@ -557,21 +559,31 @@ function renderFeed(){
  $('#moreBtn').hidden=list.length<=S.shown;
  if(!shown.length){$('#feed').innerHTML=`<div class="empty mut">${S.ready?(S.posts.length?'Nenhum treino com esse filtro.':'Nenhum treino publicado ainda. O primeiro post abre o placar!'):'Carregando…'}</div>`;return}
  $('#feed').innerHTML=shown.map(p=>{
-  const canDel=p.uid===S.me||S.isAdmin,rx=S.reacts[p.id]||{},cs=S.comms[p.id]||[],id=esc(p.id);
-  const pills=EMO.filter(e=>rx[e]&&rx[e].size).map(e=>`<button class="rp" data-r="${id}" data-e="${e}" aria-pressed="${rx[e].has(S.me)}" title="${esc([...rx[e]].map(name).join(', '))}">${e} ${rx[e].size}</button>`).join('');
-  const pick=S.picker===p.id?`<div class="picker">${EMO.map(e=>`<button data-r="${id}" data-e="${e}" aria-pressed="${!!(rx[e]&&rx[e].has(S.me))}" aria-label="Reagir com ${e}">${e}</button>`).join('')}</div>`:'';
-  const cbox=S.openC.has(p.id)?`<div class="cms">${cs.map(c=>`<div class="cm">${av(c.uid)}<div class="cb"><b>${esc(name(c.uid))}</b><small>${esc(rel(c.at))}</small><p>${esc(c.body)}</p>${c.uid===S.me||S.isAdmin?`<button class="cdel" data-cd="${esc(c.id)}">apagar</button>`:''}</div></div>`).join('')}<form class="cf" data-cf="${id}"><input data-ci="${id}" maxlength="500" placeholder="Escreva um comentário" value="${esc(S.drafts[p.id]||'')}" aria-label="Comentário" enterkeyhint="send"><button type="submit">Enviar</button></form></div>`:'';
+  const canDel=p.uid===S.me||S.isAdmin,id=esc(p.id),u=p.path&&urls.get(p.path);
   return`<article class="post">
    <div class="who">${av(p.uid)}<div><b>${esc(name(p.uid))}</b><small>${esc(dayLbl(p.date))} · ${esc(rel(p.createdAt))}</small></div><span class="tag ${p.type}">${icon(p.type)}${p.type==='musc'?'Musculação':(p.tagged&&p.tagged.length?'TM em dupla/grupo':'Tênis de mesa')}</span></div>
-   ${p.path?`<button class="ph" data-ph="${esc(p.id)}" aria-label="Ampliar foto">Carregando foto…</button>`:'<div class="ph arch">Foto arquivada (mais de 14 dias)</div>'}
+   ${p.path?`<button class="ph" data-ph="${id}" aria-label="Ampliar foto">${u&&u!=='x'?`<img src="${esc(u)}" alt="Foto do treino">`:u==='x'?'Foto indisponível':'Carregando foto…'}</button>`:'<div class="ph arch">Foto arquivada (mais de 14 dias)</div>'}
    ${p.tagged&&p.tagged.length?`<div class="tagd"><span class="tagl">Vale para ${1+p.tagged.length}:</span>${who(p).map(u=>`<span class="tp">${av(u)}${esc(name(u))}</span>`).join('')}</div>`:''}
    <div class="pb"><p class="cap">${esc(p.caption)}</p></div>
-   <div class="soc">${pills}<button class="radd" data-ra="${id}" aria-label="Reagir">${S.picker===p.id?'fechar':'+ reagir'}</button><button class="cbtn" data-c="${id}">${cs.length?`${cs.length} ${plural(cs.length,'comentário','comentários')}`:'comentar'}</button></div>
-   ${pick}${cbox}
+   <div class="sx" data-sx="${id}">${socHtml(p.id)}</div>
    ${canDel?`<button class="del" data-del="${esc(p.id)}">Excluir</button>`:''}${(p.tagged||[]).includes(S.me)?`<button class="del" data-untag="${esc(p.id)}">Tirar minha marcação</button>`:''}
   </article>`}).join('');
  loadPhotos(shown.filter(p=>p.path));
 }
+function socHtml(pid){
+ const rx=S.reacts[pid]||{},cs=S.comms[pid]||[],id=esc(pid);
+ const pills=EMO.filter(e=>rx[e]&&rx[e].size).map(e=>`<button class="rp" data-r="${id}" data-e="${e}" aria-pressed="${rx[e].has(S.me)}" title="${esc([...rx[e]].map(name).join(', '))}">${e} ${rx[e].size}</button>`).join('');
+ const pick=S.picker===pid?`<div class="picker">${EMO.map(e=>`<button data-r="${id}" data-e="${e}" aria-pressed="${!!(rx[e]&&rx[e].has(S.me))}" aria-label="Reagir com ${e}">${e}</button>`).join('')}</div>`:'';
+ const cbox=S.openC.has(pid)?`<div class="cms">${cs.map(c=>`<div class="cm">${av(c.uid)}<div class="cb"><b>${esc(name(c.uid))}</b><small>${esc(rel(c.at))}</small><p>${esc(c.body)}</p>${c.uid===S.me||S.isAdmin?`<button class="cdel" data-cd="${esc(c.id)}">apagar</button>`:''}</div></div>`).join('')}<form class="cf" data-cf="${id}"><input data-ci="${id}" maxlength="500" placeholder="Escreva um comentário" value="${esc(S.drafts[pid]||'')}" aria-label="Comentário" enterkeyhint="send"><button type="submit">Enviar</button></form></div>`:'';
+ return`<div class="soc">${pills}<button class="radd" data-ra="${id}" aria-label="Reagir">${S.picker===pid?'fechar':'+ reagir'}</button><button class="cbtn" data-c="${id}">${cs.length?`${cs.length} ${plural(cs.length,'comentário','comentários')}`:'comentar'}</button></div>${pick}${cbox}`;
+}
+/* atualiza só a parte de reações/comentários de um post, sem redesenhar o feed */
+function patchSoc(pid){
+ const el=document.querySelector(`[data-sx="${CSS.escape(pid)}"]`);if(!el)return;
+ const a=document.activeElement;if(a&&el.contains(a)&&a.matches('[data-ci]'))return;
+ el.innerHTML=socHtml(pid);
+}
+function patchAllSoc(){document.querySelectorAll('[data-sx]').forEach(el=>patchSoc(el.dataset.sx))}
 async function loadPhotos(list){
  const need=list.filter(p=>!urls.has(p.path)).map(p=>p.path);
  if(need.length){
@@ -798,13 +810,15 @@ $('#feed').addEventListener('click',async e=>{
  if(ph){const img=ph.querySelector('img');if(img){$('#lbImg').src=img.src;$('#lb').hidden=false}return}
  if(d){pendingDel=d.dataset.del;open('ask');return}
  const ut=e.target.closest('[data-untag]');if(ut){const r=await sb.rpc('untag_me',{p_post:ut.dataset.untag});if(r.error)note(errMsg(r.error),true);else await loadData();return}
- const ra=e.target.closest('[data-ra]');if(ra){S.picker=S.picker===ra.dataset.ra?'':ra.dataset.ra;renderFeed();return}
- const cb=e.target.closest('[data-c]');if(cb){const id=cb.dataset.c;S.openC.has(id)?S.openC.delete(id):S.openC.add(id);renderFeed();if(S.openC.has(id)){const i=document.querySelector(`[data-ci="${CSS.escape(id)}"]`);if(i)i.focus()}return}
+ const ra=e.target.closest('[data-ra]');if(ra){const old=S.picker;S.picker=old===ra.dataset.ra?'':ra.dataset.ra;if(old)patchSoc(old);patchSoc(ra.dataset.ra);return}
+ const cb=e.target.closest('[data-c]');if(cb){const id=cb.dataset.c;S.openC.has(id)?S.openC.delete(id):S.openC.add(id);patchSoc(id);if(S.openC.has(id)){const i=document.querySelector(`[data-ci="${CSS.escape(id)}"]`);if(i)i.focus()}return}
  const cd=e.target.closest('[data-cd]');if(cd){cd.disabled=true;const r=await sb.from('comments').delete().eq('id',cd.dataset.cd);if(r.error)note(errMsg(r.error),true);await loadSocial();return}
  const rb=e.target.closest('[data-r]');
  if(rb&&!rb.dataset.busy){rb.dataset.busy='1';const id=rb.dataset.r,em=rb.dataset.e,set=(S.reacts[id]||{})[em];
-  const r=set&&set.has(S.me)?await sb.from('reactions').delete().eq('post_id',id).eq('user_id',S.me).eq('emoji',em):await sb.from('reactions').insert({post_id:id,emoji:em});
-  delete rb.dataset.busy;if(r.error)note(errMsg(r.error),true);S.picker='';await loadSocial();
+  const had=!!(set&&set.has(S.me)),px=S.reacts[id]||(S.reacts[id]={}),ps=px[em]||(px[em]=new Set());
+  had?ps.delete(S.me):ps.add(S.me);S.picker='';patchSoc(id);
+  const r=had?await sb.from('reactions').delete().eq('post_id',id).eq('user_id',S.me).eq('emoji',em):await sb.from('reactions').insert({post_id:id,emoji:em});
+  delete rb.dataset.busy;if(r.error){note(errMsg(r.error),true);await loadSocial()}
  }
 });
 $('#feed').addEventListener('input',e=>{const i=e.target.closest('[data-ci]');if(i)S.drafts[i.dataset.ci]=i.value});
@@ -821,7 +835,8 @@ $('#askYes').onclick=async()=>{
  const r=await sb.from('posts').delete().eq('id',id);if(r.error){note(errMsg(r.error),true);return}
  if(p.path)await sb.storage.from('photos').remove([p.path]);await loadData();
 };
-$('#lb').onclick=()=>{$('#lb').hidden=true};
+$('#lb').onclick=()=>{$('#lb').hidden=true;$('#lb').classList.remove('round')};
+document.addEventListener('click',e=>{const img=e.target.closest('.av img');if(!img||img.closest('.pchip,#aAvPrev'))return;e.preventDefault();e.stopPropagation();$('#lbImg').src=img.src;$('#lb').classList.add('round');$('#lb').hidden=false},true);
 
 /* ---------- administração ---------- */
 $('#cfgForm').addEventListener('submit',async e=>{e.preventDefault();
@@ -861,7 +876,7 @@ async function loadSocial(){
  const [rx,cm]=await Promise.all([sb.from('reactions').select('post_id,user_id,emoji'),sb.from('comments').select('id,post_id,user_id,body,created_at').order('created_at',{ascending:true}).limit(10000)]);
  const R={};for(const r of rx.data||[]){if(!EMO.includes(r.emoji))continue;const p=R[r.post_id]||(R[r.post_id]={});(p[r.emoji]||(p[r.emoji]=new Set())).add(r.user_id)}
  const C={};for(const c of cm.data||[])(C[c.post_id]||(C[c.post_id]=[])).push({id:c.id,uid:c.user_id,body:String(c.body||'').slice(0,500),at:Date.parse(c.created_at)||0});
- S.reacts=R;S.comms=C;if(S.view==='feed')renderFeed();
+ S.reacts=R;S.comms=C;if(S.view==='feed')patchAllSoc();
 }
 const avCache=new Map();
 async function loadAvatars(){
@@ -873,7 +888,7 @@ async function loadAvatars(){
 async function squareAvatar(file){
  const url=URL.createObjectURL(file);
  try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
-  const side=Math.min(img.naturalWidth,img.naturalHeight),sx=(img.naturalWidth-side)/2,sy=(img.naturalHeight-side)/2,N=320;
+  const side=Math.min(img.naturalWidth,img.naturalHeight),sx=(img.naturalWidth-side)/2,sy=(img.naturalHeight-side)/2,N=Math.min(512,side);
   const c=document.createElement('canvas');c.width=N;c.height=N;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,N,N);x.drawImage(img,sx,sy,side,side,0,0,N,N);
   return await new Promise(r=>c.toBlob(r,'image/jpeg',.82));
  }finally{URL.revokeObjectURL(url)}
@@ -916,7 +931,9 @@ async function boot(){
  else{note('');const mm=S.members[S.me];if(!mm.turma||!mm.equipe){fillTurmas($('#tTurma'),mm.turma);$('#tEquipe').value=mm.equipe||'';open('tAsk')}}
  if(S.isAdmin){let last='';try{last=localStorage.getItem('arch')||''}catch(e){}if(last!==today()){try{localStorage.setItem('arch',today())}catch(e){}archiveOld(false)}}
  if(!chan){let t=null;const re=()=>{clearTimeout(t);t=setTimeout(loadData,400)};
-  chan=sb.channel('mural');for(const tb of['posts','members','reactions','comments','config'])chan.on('postgres_changes',{event:'*',schema:'public',table:tb},re);chan.subscribe();
+  let ts=null;const rs=()=>{clearTimeout(ts);ts=setTimeout(loadSocial,400)};
+  chan=sb.channel('mural');for(const tb of['posts','members','config'])chan.on('postgres_changes',{event:'*',schema:'public',table:tb},re);
+  for(const tb of['reactions','comments'])chan.on('postgres_changes',{event:'*',schema:'public',table:tb},rs);chan.subscribe();
   setInterval(()=>{if(!document.hidden)loadData()},90000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadData()});}
 }
