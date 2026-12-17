@@ -130,8 +130,31 @@ main{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touc
 .ph.arch{min-height:0;height:44px}
 .pb{padding:8px 11px 8px;display:flex;gap:8px;align-items:flex-start}
 .cap{margin:0;flex:1;font-size:15px;line-height:1.35;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.kudo{display:flex;gap:5px;align-items:center;border:1px solid var(--line);background:none;border-radius:99px;padding:5px 11px;font-weight:700;min-height:36px;font-size:14px}
-.kudo[aria-pressed=true]{color:var(--ballk);border-color:currentColor}
+.av{overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.soc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:0 11px 8px}
+.rp,.radd,.cbtn{display:inline-flex;gap:4px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:4px 10px;font-weight:700;min-height:34px;font-size:14px;color:var(--ink)}
+.rp[aria-pressed=true]{border-color:var(--ball);background:color-mix(in srgb,var(--ball) 14%,var(--card))}
+.radd{color:var(--mut)}
+.cbtn{margin-left:auto;color:var(--mut)}
+.picker{display:flex;gap:4px;padding:0 11px 8px}
+.picker button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:12px;font-size:22px;min-height:44px}
+.picker button[aria-pressed=true]{border-color:var(--ball);background:color-mix(in srgb,var(--ball) 14%,var(--card))}
+.cms{border-top:1px solid var(--line);padding:8px 11px;display:flex;flex-direction:column;gap:8px;background:var(--soft)}
+.cm{display:flex;gap:8px;align-items:flex-start}
+.cm .av{width:28px;height:28px;font-size:11px;border:0}
+.cm .cb{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 10px;font-size:14px}
+.cm .cb b{font-size:13px}
+.cm .cb small{color:var(--mut);font-size:12px;margin-left:4px}
+.cm .cb p{margin:2px 0 0;overflow-wrap:anywhere;white-space:pre-wrap}
+.cm .cdel{background:none;border:0;color:var(--mut);font-size:12px;text-decoration:underline;padding:4px 0 0;min-height:24px}
+.cf{display:flex;gap:6px}
+.cf input{flex:1;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:9px 14px;font-size:16px}
+.cf button{border:0;border-radius:99px;background:var(--blue);color:#fff;font-weight:700;padding:0 16px;min-height:42px}
+.avpick{display:flex;gap:12px;align-items:center}
+.avpick .av{width:56px;height:56px;font-size:20px;border:0}
+.avbtns{display:flex;flex-wrap:wrap;gap:6px}
+.avbtns .btn{padding:8px 14px;min-height:38px;font-size:14px;display:inline-grid;place-items:center;cursor:pointer}
 .del{background:none;border:0;color:var(--mut);font-size:13px;padding:0 0 8px 11px;text-decoration:underline;min-height:28px}
 .more{display:block;margin:16px auto 0}
 .tagd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 11px 0;font-size:13px}
@@ -227,6 +250,8 @@ input[type=number],input[type=date],input[type=text],input[type=email],input[typ
   <label class="fl" style="margin-top:10px">Turma<select id="pTurma"></select></label>
   <label class="fl" style="margin-top:10px">Equipe<select id="pEquipe"><option value="">Escolha sua equipe</option><option value="TMM">TMM · masculina</option><option value="TMF">TMF · feminina</option></select></label>
   <div class="btns" style="margin-top:10px"><button class="btn" id="pSave">Salvar perfil</button><button class="btn alt" id="pOut">Sair da conta</button></div>
+  <div class="avbtns" style="margin-top:10px"><label class="btn alt" for="pAvFile">Trocar foto de perfil</label><button class="btn alt" id="pAvDel" hidden>Remover foto</button></div>
+  <input type="file" id="pAvFile" accept="image/*" hidden>
   <p class="small mut" id="pMsg"></p>
  </div>
  <div class="box">
@@ -340,6 +365,10 @@ input[type=number],input[type=date],input[type=text],input[type=email],input[typ
    <label class="fl up" hidden>Equipe<select id="aEquipe"><option value="">Escolha sua equipe</option><option value="TMM">TMM · masculina</option><option value="TMF">TMF · feminina</option></select></label>
    <label class="fl up" hidden>Código da equipe<input type="text" id="aCode" autocomplete="off" autocapitalize="characters"></label>
    <p class="hint up" hidden>Peça o código da equipe ao organizador. Ele serve para só atletas do time entrarem.</p>
+   <div class="fl up" hidden>Foto de perfil (opcional)
+    <div class="avpick"><span class="av" id="aAvPrev" style="--h:24">+</span><label class="btn alt" for="aAvFile" style="cursor:pointer">Escolher foto</label></div>
+    <input type="file" id="aAvFile" accept="image/*" hidden>
+   </div>
    <p class="err" id="aErr" role="alert"></p>
    <button class="btn or" type="submit" id="aSend">Entrar</button>
    <p class="hint" id="aForgot">Esqueceu a senha? Peça ao organizador para redefinir.</p>
@@ -427,7 +456,7 @@ const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','de
 const MESL=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const DIA=['dom','seg','ter','qua','qui','sex','sáb'];
 const weekLabel=m=>{const e=addDays(m,6);return m.getMonth()===e.getMonth()?`${m.getDate()} a ${e.getDate()} ${MES[e.getMonth()]}`:`${m.getDate()} ${MES[m.getMonth()]} a ${e.getDate()} ${MES[e.getMonth()]}`};
-const S={me:null,email:'',isMember:false,isAdmin:false,posts:[],members:{},kudos:{},cfg:{pM:1,cap:3,pT:1,bonus:0,seasonStart:'',turmas:[]},rmode:'atletas',eq:'all',cal:0,week:mondayOf(new Date()),view:'semana',filter:'all',rank:'week',rOff:0,shown:15,ready:false};
+const S={me:null,email:'',isMember:false,isAdmin:false,posts:[],members:{},reacts:{},comms:{},avUrl:{},openC:new Set(),picker:'',drafts:{},pend:false,cfg:{pM:1,cap:3,pT:1,bonus:0,seasonStart:'',turmas:[]},rmode:'atletas',eq:'all',cal:0,week:mondayOf(new Date()),view:'semana',filter:'all',rank:'week',rOff:0,shown:15,ready:false};
 const urls=new Map();
 const today=()=>ymd(new Date());
 const curMon=()=>ymd(mondayOf(new Date()));
@@ -435,7 +464,8 @@ const hasDay=(uid,date,type)=>S.posts.some(p=>p.uid===uid&&p.date===date&&p.type
 const hue=u=>{let h=0;for(const c of u)h=(h*31+c.charCodeAt(0))%360;return h};
 const name=u=>(S.members[u]&&S.members[u].nick)||'Atleta';
 const ini=u=>name(u).split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'A';
-const av=u=>`<span class="av" style="--h:${hue(u)}">${esc(ini(u))}</span>`;
+const av=u=>{const url=S.avUrl[u];return url?`<span class="av" style="--h:${hue(u)}"><img src="${esc(url)}" alt="" loading="lazy"></span>`:`<span class="av" style="--h:${hue(u)}">${esc(ini(u))}</span>`};
+const EMO=['🔥','💪','👏','😂','😮','❤️'];
 const icon=id=>`<svg class="ic"><use href="#i-${id}"/></svg>`;
 const plural=(n,s,p)=>n===1?s:p;
 function rel(ms){const m=Math.round((Date.now()-ms)/60000);if(m<1)return'agora';if(m<60)return`há ${m} min`;const h=Math.round(m/60);if(h<24)return`há ${h} h`;const d=new Date(ms);return`${d.getDate()} ${MES[d.getMonth()]}`}
@@ -522,15 +552,22 @@ function renderFeed(){
  if(S.filter==='musc'||S.filter==='tm')list=list.filter(p=>p.type===S.filter);
  if(S.filter==='me')list=list.filter(p=>involves(p,S.me));
  const shown=list.slice(0,S.shown);
+ if(document.activeElement&&document.activeElement.matches&&document.activeElement.matches('[data-ci]')){S.pend=true;return}
+ S.pend=false;
  $('#moreBtn').hidden=list.length<=S.shown;
  if(!shown.length){$('#feed').innerHTML=`<div class="empty mut">${S.ready?(S.posts.length?'Nenhum treino com esse filtro.':'Nenhum treino publicado ainda. O primeiro post abre o placar!'):'Carregando…'}</div>`;return}
  $('#feed').innerHTML=shown.map(p=>{
-  const k=S.kudos[p.id]||new Set(),n=k.size,mine=k.has(S.me),canDel=p.uid===S.me||S.isAdmin;
+  const canDel=p.uid===S.me||S.isAdmin,rx=S.reacts[p.id]||{},cs=S.comms[p.id]||[],id=esc(p.id);
+  const pills=EMO.filter(e=>rx[e]&&rx[e].size).map(e=>`<button class="rp" data-r="${id}" data-e="${e}" aria-pressed="${rx[e].has(S.me)}" title="${esc([...rx[e]].map(name).join(', '))}">${e} ${rx[e].size}</button>`).join('');
+  const pick=S.picker===p.id?`<div class="picker">${EMO.map(e=>`<button data-r="${id}" data-e="${e}" aria-pressed="${!!(rx[e]&&rx[e].has(S.me))}" aria-label="Reagir com ${e}">${e}</button>`).join('')}</div>`:'';
+  const cbox=S.openC.has(p.id)?`<div class="cms">${cs.map(c=>`<div class="cm">${av(c.uid)}<div class="cb"><b>${esc(name(c.uid))}</b><small>${esc(rel(c.at))}</small><p>${esc(c.body)}</p>${c.uid===S.me||S.isAdmin?`<button class="cdel" data-cd="${esc(c.id)}">apagar</button>`:''}</div></div>`).join('')}<form class="cf" data-cf="${id}"><input data-ci="${id}" maxlength="500" placeholder="Escreva um comentário" value="${esc(S.drafts[p.id]||'')}" aria-label="Comentário" enterkeyhint="send"><button type="submit">Enviar</button></form></div>`:'';
   return`<article class="post">
    <div class="who">${av(p.uid)}<div><b>${esc(name(p.uid))}</b><small>${esc(dayLbl(p.date))} · ${esc(rel(p.createdAt))}</small></div><span class="tag ${p.type}">${icon(p.type)}${p.type==='musc'?'Musculação':(p.tagged&&p.tagged.length?'TM em dupla/grupo':'Tênis de mesa')}</span></div>
    ${p.path?`<button class="ph" data-ph="${esc(p.id)}" aria-label="Ampliar foto">Carregando foto…</button>`:'<div class="ph arch">Foto arquivada (mais de 14 dias)</div>'}
    ${p.tagged&&p.tagged.length?`<div class="tagd"><span class="tagl">Vale para ${1+p.tagged.length}:</span>${who(p).map(u=>`<span class="tp">${av(u)}${esc(name(u))}</span>`).join('')}</div>`:''}
-   <div class="pb"><p class="cap">${esc(p.caption)}</p><button class="kudo" data-k="${esc(p.id)}" aria-pressed="${mine}" aria-label="Dar força">${icon('fire')}${n||''}</button></div>
+   <div class="pb"><p class="cap">${esc(p.caption)}</p></div>
+   <div class="soc">${pills}<button class="radd" data-ra="${id}" aria-label="Reagir">${S.picker===p.id?'fechar':'+ reagir'}</button><button class="cbtn" data-c="${id}">${cs.length?`${cs.length} ${plural(cs.length,'comentário','comentários')}`:'comentar'}</button></div>
+   ${pick}${cbox}
    ${canDel?`<button class="del" data-del="${esc(p.id)}">Excluir</button>`:''}${(p.tagged||[]).includes(S.me)?`<button class="del" data-untag="${esc(p.id)}">Tirar minha marcação</button>`:''}
   </article>`}).join('');
  loadPhotos(shown.filter(p=>p.path));
@@ -596,7 +633,7 @@ function renderTurmas(pr){
 }
 function renderPerfil(){
  if(!S.me)return;
- $('#pAv').outerHTML=av(S.me).replace('class="av"','class="av" id="pAv"');
+ $('#pAv').outerHTML=av(S.me).replace('class="av"','class="av" id="pAv"');$('#pAvDel').hidden=!(S.members[S.me]&&S.members[S.me].av);
  $('#pName').textContent=name(S.me);$('#pMail').textContent=S.email;
  if(document.activeElement!==$('#pNick'))$('#pNick').value=S.isMember?name(S.me):'';
  if(document.activeElement!==$('#pTurma'))fillTurmas($('#pTurma'),(S.members[S.me]&&S.members[S.me].turma)||'');
@@ -659,6 +696,7 @@ $('#aForm').addEventListener('submit',async e=>{e.preventDefault();
    const {data,error}=await sb.auth.signUp({email,password:pass});if(error)throw error;
    if(!data.session){err.textContent='Conta criada, mas falta confirmar o e-mail. Avise o organizador.';return}
    const r=await sb.rpc('join_team',{p_code:code,p_nick:nick,p_turma:turma,p_equipe:equipe});if(r.error)err.textContent=errMsg(r.error);
+   else if(signAv){S.me=data.session.user.id;S.members[S.me]=S.members[S.me]||{};const ae=await setAvatar(signAv);if(ae)err.textContent='Conta criada, mas a foto de perfil não foi enviada. Tente de novo no Perfil.'}
   }else{const {error}=await sb.auth.signInWithPassword({email,password:pass});if(error)throw error}
   await boot();
  }catch(x){err.textContent=errMsg(x)}finally{$('#aSend').disabled=false}
@@ -760,10 +798,23 @@ $('#feed').addEventListener('click',async e=>{
  if(ph){const img=ph.querySelector('img');if(img){$('#lbImg').src=img.src;$('#lb').hidden=false}return}
  if(d){pendingDel=d.dataset.del;open('ask');return}
  const ut=e.target.closest('[data-untag]');if(ut){const r=await sb.rpc('untag_me',{p_post:ut.dataset.untag});if(r.error)note(errMsg(r.error),true);else await loadData();return}
- if(k&&!k.dataset.busy){k.dataset.busy='1';const id=k.dataset.k,set=S.kudos[id]||new Set();
-  const r=set.has(S.me)?await sb.from('kudos').delete().eq('post_id',id).eq('user_id',S.me):await sb.from('kudos').insert({post_id:id});
-  delete k.dataset.busy;if(r.error)note(errMsg(r.error),true);else await loadKudos();
+ const ra=e.target.closest('[data-ra]');if(ra){S.picker=S.picker===ra.dataset.ra?'':ra.dataset.ra;renderFeed();return}
+ const cb=e.target.closest('[data-c]');if(cb){const id=cb.dataset.c;S.openC.has(id)?S.openC.delete(id):S.openC.add(id);renderFeed();if(S.openC.has(id)){const i=document.querySelector(`[data-ci="${CSS.escape(id)}"]`);if(i)i.focus()}return}
+ const cd=e.target.closest('[data-cd]');if(cd){cd.disabled=true;const r=await sb.from('comments').delete().eq('id',cd.dataset.cd);if(r.error)note(errMsg(r.error),true);await loadSocial();return}
+ const rb=e.target.closest('[data-r]');
+ if(rb&&!rb.dataset.busy){rb.dataset.busy='1';const id=rb.dataset.r,em=rb.dataset.e,set=(S.reacts[id]||{})[em];
+  const r=set&&set.has(S.me)?await sb.from('reactions').delete().eq('post_id',id).eq('user_id',S.me).eq('emoji',em):await sb.from('reactions').insert({post_id:id,emoji:em});
+  delete rb.dataset.busy;if(r.error)note(errMsg(r.error),true);S.picker='';await loadSocial();
  }
+});
+$('#feed').addEventListener('input',e=>{const i=e.target.closest('[data-ci]');if(i)S.drafts[i.dataset.ci]=i.value});
+$('#feed').addEventListener('focusout',e=>{if(e.target.matches&&e.target.matches('[data-ci]'))setTimeout(()=>{if(S.pend&&S.view==='feed')renderFeed()},250)});
+$('#feed').addEventListener('submit',async e=>{const f=e.target.closest('[data-cf]');if(!f)return;e.preventDefault();
+ const id=f.dataset.cf,i=f.querySelector('input'),body=i.value.trim();if(!body)return;
+ const bt=f.querySelector('button');bt.disabled=true;
+ const r=await sb.from('comments').insert({post_id:id,body});
+ bt.disabled=false;if(r.error){note(errMsg(r.error),true);return}
+ S.drafts[id]='';i.value='';i.blur();await loadSocial();
 });
 $('#askYes').onclick=async()=>{
  const id=pendingDel;close('ask');const p=S.posts.find(x=>x.id===id);if(!p)return;
@@ -806,21 +857,54 @@ async function archiveOld(manual){
 $('#aBtn').onclick=()=>archiveOld(true);
 
 /* ---------- dados ---------- */
-async function loadKudos(){
- const {data}=await sb.from('kudos').select('post_id,user_id');const k={};
- for(const r of data||[])(k[r.post_id]||(k[r.post_id]=new Set())).add(r.user_id);S.kudos=k;if(S.view==='feed')renderFeed();
+async function loadSocial(){
+ const [rx,cm]=await Promise.all([sb.from('reactions').select('post_id,user_id,emoji'),sb.from('comments').select('id,post_id,user_id,body,created_at').order('created_at',{ascending:true}).limit(10000)]);
+ const R={};for(const r of rx.data||[]){if(!EMO.includes(r.emoji))continue;const p=R[r.post_id]||(R[r.post_id]={});(p[r.emoji]||(p[r.emoji]=new Set())).add(r.user_id)}
+ const C={};for(const c of cm.data||[])(C[c.post_id]||(C[c.post_id]=[])).push({id:c.id,uid:c.user_id,body:String(c.body||'').slice(0,500),at:Date.parse(c.created_at)||0});
+ S.reacts=R;S.comms=C;if(S.view==='feed')renderFeed();
 }
+const avCache=new Map();
+async function loadAvatars(){
+ const need=Object.values(S.members).map(m=>m.av).filter(p=>p&&!avCache.has(p));
+ if(need.length){const {data}=await sb.storage.from('photos').createSignedUrls(need,60*60*12);
+  for(const r of data||[])if(r&&r.signedUrl&&/^https:\/\//.test(r.signedUrl))avCache.set(r.path,r.signedUrl)}
+ const A={};for(const [u,m] of Object.entries(S.members))if(m.av&&avCache.has(m.av))A[u]=avCache.get(m.av);S.avUrl=A;
+}
+async function squareAvatar(file){
+ const url=URL.createObjectURL(file);
+ try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+  const side=Math.min(img.naturalWidth,img.naturalHeight),sx=(img.naturalWidth-side)/2,sy=(img.naturalHeight-side)/2,N=320;
+  const c=document.createElement('canvas');c.width=N;c.height=N;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,N,N);x.drawImage(img,sx,sy,side,side,0,0,N,N);
+  return await new Promise(r=>c.toBlob(r,'image/jpeg',.82));
+ }finally{URL.revokeObjectURL(url)}
+}
+async function setAvatar(blob){
+ const old=S.members[S.me]&&S.members[S.me].av;
+ const path=`${S.me}/avatar-${Date.now()}.jpg`;
+ const up=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(up.error)return up.error;
+ const r=await sb.from('members').update({avatar_path:path}).eq('id',S.me);if(r.error){await sb.storage.from('photos').remove([path]);return r.error}
+ if(old)await sb.storage.from('photos').remove([old]);
+ return null;
+}
+let signAv=null;
+$('#aAvFile').addEventListener('change',async()=>{const f=$('#aAvFile').files[0];if(!f)return;try{signAv=await squareAvatar(f);$('#aAvPrev').innerHTML=`<img src="${URL.createObjectURL(signAv)}" alt="">`}catch(e){signAv=null;$('#aErr').textContent='Não consegui abrir essa foto de perfil.'}});
+$('#pAvFile').addEventListener('change',async()=>{const f=$('#pAvFile').files[0];if(!f)return;$('#pMsg').textContent='Enviando foto…';
+ try{const b=await squareAvatar(f);const err=await setAvatar(b);$('#pMsg').textContent=err?errMsg(err):'Foto de perfil atualizada.';if(!err)await loadData()}catch(e){$('#pMsg').textContent='Não consegui abrir essa foto.'}
+ $('#pAvFile').value=''});
+$('#pAvDel').onclick=async()=>{const old=S.members[S.me]&&S.members[S.me].av;if(!old)return;
+ const r=await sb.from('members').update({avatar_path:null}).eq('id',S.me);if(r.error){$('#pMsg').textContent=errMsg(r.error);return}
+ await sb.storage.from('photos').remove([old]);$('#pMsg').textContent='Foto removida.';await loadData()};
 async function loadData(){
  const [p,m,a,c]=await Promise.all([
   sb.from('posts').select('id,user_id,type,train_date,caption,photo_path,created_at,tagged').order('created_at',{ascending:false}).limit(10000),
-  sb.from('members').select('id,nick,turma,equipe,joined_at'),sb.from('admins').select('user_id'),sb.from('config').select('*').eq('id',1).maybeSingle()]);
+  sb.from('members').select('id,nick,turma,equipe,joined_at,avatar_path'),sb.from('admins').select('user_id'),sb.from('config').select('*').eq('id',1).maybeSingle()]);
  if(p.error||m.error){note('Não consegui carregar o mural. Confira a conexão e abra o app de novo.',true);return}
  S.posts=(p.data||[]).map(r=>({id:r.id,uid:r.user_id,type:r.type,date:r.train_date,caption:r.caption||'',tagged:Array.isArray(r.tagged)?r.tagged.filter(x=>typeof x==='string'&&x!==r.user_id):[],path:r.photo_path||'',createdAt:Date.parse(r.created_at)||0,wk:ymd(mondayOf(parseYmd(r.train_date)))})).map(p=>({...p,thu:thu(p.wk)}));
- S.members={};for(const r of m.data||[])S.members[r.id]={nick:String(r.nick||'').slice(0,30),turma:r.turma?String(r.turma):'',equipe:r.equipe==='TMM'||r.equipe==='TMF'?r.equipe:'',joined:r.joined_at?ymd(mondayOf(new Date(r.joined_at))):''};
+ S.members={};for(const r of m.data||[])S.members[r.id]={nick:String(r.nick||'').slice(0,30),turma:r.turma?String(r.turma):'',equipe:r.equipe==='TMM'||r.equipe==='TMF'?r.equipe:'',av:typeof r.avatar_path==='string'&&r.avatar_path.startsWith(r.id+'/')?r.avatar_path:'',joined:r.joined_at?ymd(mondayOf(new Date(r.joined_at))):''};
  S.isMember=!!S.members[S.me];
  S.isAdmin=(a.data||[]).some(r=>r.user_id===S.me);
  if(c.data)S.cfg={pM:c.data.p_m,cap:c.data.cap,pT:c.data.p_t,bonus:c.data.bonus,seasonStart:c.data.season_start||'',turmas:Array.isArray(c.data.turmas)?c.data.turmas.map(String):[]};
- await loadKudos();S.ready=true;render();
+ await Promise.all([loadSocial(),loadAvatars()]);S.ready=true;render();
 }
 let chan=null;
 async function boot(){
@@ -832,7 +916,7 @@ async function boot(){
  else{note('');const mm=S.members[S.me];if(!mm.turma||!mm.equipe){fillTurmas($('#tTurma'),mm.turma);$('#tEquipe').value=mm.equipe||'';open('tAsk')}}
  if(S.isAdmin){let last='';try{last=localStorage.getItem('arch')||''}catch(e){}if(last!==today()){try{localStorage.setItem('arch',today())}catch(e){}archiveOld(false)}}
  if(!chan){let t=null;const re=()=>{clearTimeout(t);t=setTimeout(loadData,400)};
-  chan=sb.channel('mural');for(const tb of['posts','members','kudos','config'])chan.on('postgres_changes',{event:'*',schema:'public',table:tb},re);chan.subscribe();
+  chan=sb.channel('mural');for(const tb of['posts','members','reactions','comments','config'])chan.on('postgres_changes',{event:'*',schema:'public',table:tb},re);chan.subscribe();
   setInterval(()=>{if(!document.hidden)loadData()},90000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadData()});}
 }
