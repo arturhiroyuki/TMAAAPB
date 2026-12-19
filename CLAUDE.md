@@ -57,6 +57,9 @@ Placar · Feed · **+** (registrar treino) · Ranking · Perfil
 - **Não redesenhar o feed com alguém digitando** um comentário (o código adia com `S.pend`).
 - **Folhas e cartões com flex-column** precisam de `.card>*{flex-shrink:0}`. Sem isso, as caixas ficam espremidas no celular.
 - Valores vindos do banco viram texto sempre por `esc()` ou `textContent`. Nunca monte HTML com dados sem escapar.
+- **Limite de 1000 linhas do Supabase:** toda consulta que pode crescer (posts, reações, comentários) passa por `fetchAll()`, que busca em páginas de 1000. Nunca use só `.limit()`: o servidor corta em 1000 sem avisar.
+- **Links assinados vencem** (6 h nos posts, 12 h nos perfis). `loadData()` limpa os caches `urls`/`avCache` a cada 5 h. Falha de rede ao pedir links não marca a foto como "indisponível".
+- **iPhones com iOS antigo** (< 17.5) não entendem `light-dark()`: as cores claras ficam num `:root` simples e o tema escuro dentro de `@supports`.
 - Fotos: os posts são comprimidos para JPEG de no máximo ~350 KB (lado maior até 1280px). A foto de perfil é recortada quadrada, com até 512px.
 
 ## Banco de dados (Supabase)

@@ -22,7 +22,11 @@
    COLOUR white ground, ITTF table blue, orange ball accent
    TYPE Barlow Condensed 800 display + Barlow text
    LAYOUT fixed app shell: compact header, scrolling middle, bottom tab bar with a central post button */
+:root{--bg:#fff;--ink:#0e1726;--mut:#5a6577;--line:#e2e7ef;--soft:#f3f6fb;--card:#fff;--blue:#1b56bd;--blue2:#123f93;--ball:#ff6b1a;--ballk:#c94c06}
+@supports (color:light-dark(#000,#fff)){
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0a1120);--ink:light-dark(#0e1726,#e8edf6);--mut:light-dark(#5a6577,#9aa6bb);--line:light-dark(#e2e7ef,#1d2940);--soft:light-dark(#f3f6fb,#0f1829);--card:light-dark(#fff,#101a2d);--blue:light-dark(#1b56bd,#1a4ba6);--blue2:light-dark(#123f93,#11357a);--ball:#ff6b1a;--ballk:light-dark(#c94c06,#ff8a45)}
+.tag.musc{color:light-dark(var(--blue),#8fb4ff)!important}
+}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -85,6 +89,7 @@ main{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touc
 .tin{flex:1;border:2px solid rgba(255,255,255,.92);border-radius:8px;color:#fff;overflow-y:auto;overscroll-behavior:contain}
 .row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:9px 10px;border-top:1px solid rgba(255,255,255,.2)}
 .row:first-child{border-top:0}
+.row.me{background:rgba(255,255,255,.13);box-shadow:inset 4px 0 0 var(--ball)}
 .row .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}
 .row .st{font-size:13px;opacity:.85}
 .row .st.ok{opacity:1;color:#ffd3b8;font-weight:700}
@@ -121,7 +126,7 @@ main{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touc
 .who b{display:block;line-height:1.15;font-size:15px}
 .who small{color:var(--mut);font-size:12px}
 .tag{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
-.tag.musc{background:color-mix(in srgb,var(--blue) 14%,transparent);color:light-dark(var(--blue),#8fb4ff)}
+.tag.musc{background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue)}
 .tag.tm{background:color-mix(in srgb,var(--ball) 16%,transparent);color:var(--ballk)}
 .tag .ic{width:14px;height:14px}
 .ph{display:grid;place-items:center;width:100%;min-height:200px;background:var(--soft);color:var(--mut);font-size:13px;border:0;padding:0;overflow:hidden}
@@ -537,7 +542,7 @@ function renderBoard(){
   const on=Math.min(w.m,cap),miss=cap-on;
   const balls=Array.from({length:cap},(_,i)=>`<i class="b${i<on?' on':''}"></i>`).join('')+(w.m>cap?`<span class="xtra">+${w.m-cap}</span>`:'');
   const status=w.m>=cap?`<span class="st ok">Meta batida · ${p} pts</span>`:`<span class="st">${isCur?`Falta${miss>1?'m':''} ${miss}`:'Meta não cumprida'} · ${p} pts</span>`;
-  return`<div class="row">${av(u)}<div><div class="nm">${esc(name(u))}</div>${status}</div><div class="balls" aria-label="${on} de ${cap} musculações">${balls}</div><span class="tmc${w.t?'':' z'}">${icon('tm')}${w.t}</span></div>`;
+  return`<div class="row${u===S.me?' me':''}">${av(u)}<div><div class="nm">${esc(name(u))}${u===S.me?' <span class="st">(você)</span>':''}</div>${status}</div><div class="balls" aria-label="${on} de ${cap} musculações">${balls}</div><span class="tmc${w.t?'':' z'}">${icon('tm')}${w.t}</span></div>`;
  }).join('');
 }
 function rulesText(){const c=S.cfg;return[
@@ -587,8 +592,9 @@ function patchAllSoc(){document.querySelectorAll('[data-sx]').forEach(el=>patchS
 async function loadPhotos(list){
  const need=list.filter(p=>!urls.has(p.path)).map(p=>p.path);
  if(need.length){
-  const {data}=await sb.storage.from('photos').createSignedUrls(need,60*60*6);
-  for(const r of data||[])if(r&&r.signedUrl&&/^https:\/\//.test(r.signedUrl))urls.set(r.path,r.signedUrl);
+  const {data,error}=await sb.storage.from('photos').createSignedUrls(need,60*60*6);
+  if(error||!Array.isArray(data))return; /* sem conexão: tenta de novo na próxima atualização */
+  for(const r of data)if(r&&r.signedUrl&&/^https:\/\//.test(r.signedUrl))urls.set(r.path,r.signedUrl);
   for(const p of need)if(!urls.has(p))urls.set(p,'x');
  }
  for(const p of list)document.querySelectorAll(`[data-ph="${CSS.escape(p.id)}"]`).forEach(el=>{
@@ -872,10 +878,18 @@ async function archiveOld(manual){
 $('#aBtn').onclick=()=>archiveOld(true);
 
 /* ---------- dados ---------- */
+/* o Supabase devolve no máximo 1000 linhas por consulta: busca em páginas até acabar */
+async function fetchAll(mk){const out=[];
+ for(let from=0;from<100000;from+=1000){const r=await mk().range(from,from+999);if(r.error)return{data:null,error:r.error};
+  out.push(...(r.data||[]));if(!r.data||r.data.length<1000)break}
+ return{data:out,error:null}}
 async function loadSocial(){
- const [rx,cm]=await Promise.all([sb.from('reactions').select('post_id,user_id,emoji'),sb.from('comments').select('id,post_id,user_id,body,created_at').order('created_at',{ascending:true}).limit(10000)]);
+ const [rx,cm]=await Promise.all([
+  fetchAll(()=>sb.from('reactions').select('post_id,user_id,emoji').order('post_id').order('user_id').order('emoji')),
+  fetchAll(()=>sb.from('comments').select('id,post_id,user_id,body,created_at').order('created_at',{ascending:true}).order('id'))]);
+ if(rx.error||cm.error)return; /* mantém o que já estava na tela */
  const R={};for(const r of rx.data||[]){if(!EMO.includes(r.emoji))continue;const p=R[r.post_id]||(R[r.post_id]={});(p[r.emoji]||(p[r.emoji]=new Set())).add(r.user_id)}
- const C={};for(const c of cm.data||[])(C[c.post_id]||(C[c.post_id]=[])).push({id:c.id,uid:c.user_id,body:String(c.body||'').slice(0,500),at:Date.parse(c.created_at)||0});
+ const C={},cseen=new Set();for(const c of cm.data||[])if(!cseen.has(c.id)&&cseen.add(c.id))(C[c.post_id]||(C[c.post_id]=[])).push({id:c.id,uid:c.user_id,body:String(c.body||'').slice(0,500),at:Date.parse(c.created_at)||0});
  S.reacts=R;S.comms=C;if(S.view==='feed')patchAllSoc();
 }
 const avCache=new Map();
@@ -909,12 +923,15 @@ $('#pAvFile').addEventListener('change',async()=>{const f=$('#pAvFile').files[0]
 $('#pAvDel').onclick=async()=>{const old=S.members[S.me]&&S.members[S.me].av;if(!old)return;
  const r=await sb.from('members').update({avatar_path:null}).eq('id',S.me);if(r.error){$('#pMsg').textContent=errMsg(r.error);return}
  await sb.storage.from('photos').remove([old]);$('#pMsg').textContent='Foto removida.';await loadData()};
+let urlsT=Date.now();
 async function loadData(){
+ /* links das fotos vencem (6 h nos posts, 12 h nos perfis): renova antes disso, para o app aberto há muito tempo não mostrar foto quebrada */
+ if(Date.now()-urlsT>5*3600e3){urls.clear();avCache.clear();urlsT=Date.now()}
  const [p,m,a,c]=await Promise.all([
-  sb.from('posts').select('id,user_id,type,train_date,caption,photo_path,created_at,tagged').order('created_at',{ascending:false}).limit(10000),
+  fetchAll(()=>sb.from('posts').select('id,user_id,type,train_date,caption,photo_path,created_at,tagged').order('created_at',{ascending:true}).order('id')),
   sb.from('members').select('id,nick,turma,equipe,joined_at,avatar_path'),sb.from('admins').select('user_id'),sb.from('config').select('*').eq('id',1).maybeSingle()]);
  if(p.error||m.error){note('Não consegui carregar o mural. Confira a conexão e abra o app de novo.',true);return}
- S.posts=(p.data||[]).map(r=>({id:r.id,uid:r.user_id,type:r.type,date:r.train_date,caption:r.caption||'',tagged:Array.isArray(r.tagged)?r.tagged.filter(x=>typeof x==='string'&&x!==r.user_id):[],path:r.photo_path||'',createdAt:Date.parse(r.created_at)||0,wk:ymd(mondayOf(parseYmd(r.train_date)))})).map(p=>({...p,thu:thu(p.wk)}));
+ const pseen=new Set();S.posts=(p.data||[]).filter(r=>!pseen.has(r.id)&&pseen.add(r.id)).map(r=>({id:r.id,uid:r.user_id,type:r.type,date:r.train_date,caption:r.caption||'',tagged:Array.isArray(r.tagged)?r.tagged.filter(x=>typeof x==='string'&&x!==r.user_id):[],path:r.photo_path||'',createdAt:Date.parse(r.created_at)||0,wk:ymd(mondayOf(parseYmd(r.train_date)))})).map(p=>({...p,thu:thu(p.wk)}));
  S.members={};for(const r of m.data||[])S.members[r.id]={nick:String(r.nick||'').slice(0,30),turma:r.turma?String(r.turma):'',equipe:r.equipe==='TMM'||r.equipe==='TMF'?r.equipe:'',av:typeof r.avatar_path==='string'&&r.avatar_path.startsWith(r.id+'/')?r.avatar_path:'',joined:r.joined_at?ymd(mondayOf(new Date(r.joined_at))):''};
  S.isMember=!!S.members[S.me];
  S.isAdmin=(a.data||[]).some(r=>r.user_id===S.me);
